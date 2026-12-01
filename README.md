@@ -111,3 +111,4 @@ development of Osprey and shared processing code:
 - Xiangrui Li (Ohio State University, Columbus, OH)
 - Peter Van Schuerbeek (UZ Brussel)
 
+We would also like to thank Julia Stabinska [Kennedy Krieger Institute, Baltimore, MD](https://scholar.google.com/citations?&user=N0BH6xYAAAAJ) for continued feedback.
