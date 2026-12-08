@@ -290,8 +290,14 @@ if ~MRSCont.flags.didFit
         MRSCont.MRSImask = MRSCont.opts.MRSI.MRSImask;
     end
     
-    MRSCont = MRSI_gLCM_wrapper(MRSCont, MRSCont.opts.MRSI.LCM.ModelProcedureFileMetabolites, MRSCont.opts.MRSI.LCM.ModelProcedureFileWater, ...
-                                MRSCont.opts.MRSI.LCM.BasisSetFile, MRSCont.opts.MRSI.LCM.MetabSpecName, MRSCont.opts.MRSI.LCM.parallelComputing,MRSCont.opts.MRSI.LCM.zerofill);
+    switch MRSCont.opts.fit.method 
+        case 'Osprey_gLCM'
+            MRSCont = MRSI_gLCM_wrapper(MRSCont, MRSCont.opts.MRSI.LCM.ModelProcedureFileMetabolites, MRSCont.opts.MRSI.LCM.ModelProcedureFileWater, ...
+                                MRSCont.opts.MRSI.LCM.BasisSetFile, MRSCont.opts.MRSI.LCM.MetabSpecName, MRSCont.opts.MRSI.LCM.parallelComputing,MRSCont.opts.MRSI.LCM.zerofill,0);
+        case 'LCModel'
+            [MRSCont] = MRSI_LCModel_wrapper(MRSCont, MRSCont.opts.MRSI.LCM.LCModelControlFile, MRSCont.opts.MRSI.LCM.BasisSetFile,...
+                                        MRSCont.opts.MRSI.LCM.MetabSpecName, MRSCont.opts.MRSI.LCM.parallelComputing);
+    end
 
     if MRSCont.opts.MRSI.interactive
         out = osp_plotInteractiveMRSIDataview(MRSCont);
@@ -313,13 +319,18 @@ end
 % First all voxels in the region are discarded if the have a lower SNR. 
 % Second, voxels larger then the FWHM threshold (Hz) are discarded. These two
 % thresholds are global and applied to all metabolites. Per metabolite
-% based CRLB thresholding is applied next. Finally, a percentile based
+% based absolute CRLB thresholding is applied next. The absolute CRLB thresholds are 
+% defined for each quantification and metabolite in the basis set. If only
+% one value is defined it is applied to all metabolties Finally, a percentile based
 % outlier rejection is applied. For example, percentile 99 means that the
 % top 1% of the data is removed. 
-MRSCont.opts.MRSI.Quantify.QC.SNRThreshold = 3;
-MRSCont.opts.MRSI.Quantify.QC.FWHMThreshold = 14;
-MRSCont.opts.MRSI.Quantify.QC.CRLBThreshold = 25;
-MRSCont.opts.MRSI.Quantify.QC.PercentileThreshold = 97;
+% MRSCont.opts.MRSI.Quantify.QC.SNRThreshold = 3;
+% MRSCont.opts.MRSI.Quantify.QC.FWHMThreshold = 14;
+% MRSCont.opts.MRSI.Quantify.QC.tCr.CRLBThreshold = 10;
+% MRSCont.opts.MRSI.Quantify.QC.rawWaterScaled.CRLBThreshold = 50;
+% MRSCont.opts.MRSI.Quantify.QC.CSFWaterScaled.CRLBThreshold = 50;
+% MRSCont.opts.MRSI.Quantify.QC.TissCorrWaterScaled.CRLBThreshold = 50;
+% MRSCont.opts.MRSI.Quantify.QC.PercentileThreshold = 97;
 
 if ~MRSCont.flags.didQuantify
     [MRSCont] = OspreyQuantifyMRSI(MRSCont,'metab');

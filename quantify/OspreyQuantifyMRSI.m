@@ -162,13 +162,22 @@ for kk = 1:MRSCont.nDatasets
     
     
     if qtfyH2O
-        WaterModelMatrix = MRSCont.fit.(getResultsWater{1});
-        WaterModelMatrix = flip(WaterModelMatrix ,1);
-        if (MRSCont.raw_w{1}.nZvoxels > 1)
-            WaterModelMatrix = flip(WaterModelMatrix,length(size(WaterModelMatrix)));
+        if ~strcmp(MRSCont.opts.fit.method, 'LCModel')
+            WaterModelMatrix = MRSCont.fit.(getResultsWater{1});
+            WaterModelMatrix = flip(WaterModelMatrix ,1);
+            if (MRSCont.raw_w{1}.nZvoxels > 1)
+                WaterModelMatrix = flip(WaterModelMatrix,length(size(WaterModelMatrix)));
+            end
+            MRSI_model_water = get_MRSI_amplitudes(WaterModelMatrix);         
+            MRSI_model_water.amplitudes = squeeze(sum(MRSI_model_water.amplitudes,1));
+        else
+            MRSI_model_water.amplitudes = MRSCont.fit.(getResultsWater{1}).amplitudes ; % Our default water conc for LCModel we need to add a flexible loader here
+            MRSI_model_water.amplitudes(MRSI_model_water.amplitudes ~= 0)= 55556;
+            MRSI_model_water.amplitudes = flip(MRSI_model_water.amplitudes ,1);
+            if (MRSCont.raw_w{1}.nZvoxels > 1)
+                MRSI_model_water.amplitudes = flip(MRSI_model_water.amplitudes,length(size(MRSI_model_water.amplitudes)));
+            end
         end
-        MRSI_model_water = get_MRSI_amplitudes(WaterModelMatrix);         
-        MRSI_model_water.amplitudes = squeeze(sum(MRSI_model_water.amplitudes,1));             
     end
     if qtfyCr
         ModelMatrix2 = MRSCont.fit.(tCrNorm{1});        
@@ -180,7 +189,7 @@ for kk = 1:MRSCont.nDatasets
         temp = ModelMatrix2{non_zero(1)};
         MRSI_model2 = get_MRSI_amplitudes(ModelMatrix2); 
         metab_namesNorm = temp.Model{1}.CRLB.Properties.VariableNames;
-        tCrCombinationNames = {'tNAA','tCr','tCr_methyl_only'};
+        tCrCombinationNames = {'tNAA','tCr','tCrCH3'};
         for ll = 1 : 3
             Idx_1 = find(strcmp(metab_namesNorm,tCrCombinationNames{ll})); 
             if ~isempty(Idx_1)
@@ -324,17 +333,19 @@ for kk = 1:MRSCont.nDatasets
         out.hdr.bitpix = 8;
         nii_tool('save', out, fullfile(saveDestination,'concs','QC',[  'GlobalQC_FWHM_SNR.nii.gz']));
 
+        
         for mm = 1 : length(metsName)
 
+            % if mm == 12
+            %     close all
+            %     mm
+            % end
             % Prepare metabolite QC maps
             CRLB = squeeze(MRSI_model.relCRLBs(mm,:,:,:));
             MetaboliteQC = brain_mask * 5;
             MetaboliteQC(FWHM>MRSCont.opts.MRSI.Quantify.QC.FWHMThreshold)=1;
             MetaboliteQC((FWHM<MRSCont.opts.MRSI.Quantify.QC.FWHMThreshold) & ...
                          (SNR<MRSCont.opts.MRSI.Quantify.QC.SNRThreshold))=2;
-            MetaboliteQC((FWHM<MRSCont.opts.MRSI.Quantify.QC.FWHMThreshold) & ...
-                         (SNR>MRSCont.opts.MRSI.Quantify.QC.SNRThreshold) & ...
-                         (CRLB>MRSCont.opts.MRSI.Quantify.QC.CRLBThreshold))=3;
             MetaboliteQC_FWHM_SNR_CRLB = MetaboliteQC;
 
             % Export raw amplitudes & QC map
@@ -342,13 +353,13 @@ for kk = 1:MRSCont.nDatasets
             out.img(isnan(out.img)) =0;
             out.img(isinf(out.img)) =0;
             out.hdr.bitpix = 32;
+            % figure, imagesc(squeeze(out.img(:,:,3)))
             percentile_val = prctile(out.img(:), MRSCont.opts.MRSI.Quantify.QC.PercentileThreshold);
             nii_tool('save', out, fullfile(saveDestination,'concs','amplitudes',[metsName{mm}  '.nii.gz']));
             MRSCont.quantify.amplitudes.(metsName{mm}) = out.img;
             
             MetaboliteQC_FWHM_SNR_CRLB((FWHM<MRSCont.opts.MRSI.Quantify.QC.FWHMThreshold) & ...
                                        (SNR>MRSCont.opts.MRSI.Quantify.QC.SNRThreshold) & ...
-                                       (CRLB<MRSCont.opts.MRSI.Quantify.QC.CRLBThreshold) & ...
                                        (out.img>percentile_val))=4;
 
             out.img(out.img>percentile_val) =0;
@@ -363,8 +374,9 @@ for kk = 1:MRSCont.nDatasets
             
 
             % Export tCr ratios & QC map
-            MetaboliteQC_FWHM_SNR_CRLB = MetaboliteQC;
+            MetaboliteQC_FWHM_SNR_CRLB = MetaboliteQC;         
             out.img = squeeze(squeeze(MRSI_model.amplitudes(mm,:,:,:))./(squeeze(MRSI_model2.amplitudes(end-1,:,:,:))));
+            absCRLB = CRLB .* out.img /100;
             out.img(isnan(out.img)) =0;
             out.img(isinf(out.img)) =0;
             out.hdr.bitpix = 32;
@@ -372,9 +384,17 @@ for kk = 1:MRSCont.nDatasets
             nii_tool('save', out, fullfile(saveDestination,'concs','tCr',[metsName{mm}  '.nii.gz']));
             MRSCont.quantify.tCr.(metsName{mm}) = out.img;
 
+            % Get CRLB threshold
+            tempCRLBThresh = MRSCont.opts.MRSI.Quantify.QC.tCr.CRLBThreshold;
+            if length(tempCRLBThresh) > 1
+                tempCRLBThresh = tempCRLBThresh(m);
+            end
+            MetaboliteQC_FWHM_SNR_CRLB((FWHM<MRSCont.opts.MRSI.Quantify.QC.FWHMThreshold) & ...
+                                         (SNR>MRSCont.opts.MRSI.Quantify.QC.SNRThreshold) & ...
+                                         (absCRLB>tempCRLBThresh))=3;
             MetaboliteQC_FWHM_SNR_CRLB((FWHM<MRSCont.opts.MRSI.Quantify.QC.FWHMThreshold) & ...
                                        (SNR>MRSCont.opts.MRSI.Quantify.QC.SNRThreshold) & ...
-                                       (CRLB<MRSCont.opts.MRSI.Quantify.QC.CRLBThreshold) & ...
+                                       (absCRLB<tempCRLBThresh) & ...
                                        (out.img>percentile_val))=4;
 
             out.img(out.img>percentile_val) =0;
@@ -391,16 +411,26 @@ for kk = 1:MRSCont.nDatasets
             if qtfyH2O        
                 MetaboliteQC_FWHM_SNR_CRLB = MetaboliteQC;
                 out.img = squeeze(squeeze(MRSI_model.amplitudes(mm,:,:,:))./MRSI_model_water.amplitudes(:,:,:)) * rawWaterScaledFactor.(metsName{mm})(1);
+                absCRLB = CRLB .* out.img /100;
                 out.img(isnan(out.img)) =0;
                 out.img(isinf(out.img)) =0;
                 out.hdr.bitpix = 32;
+                % figure, imagesc(squeeze(out.img(:,:,3)))
                 percentile_val = prctile(out.img(:), MRSCont.opts.MRSI.Quantify.QC.PercentileThreshold);
                 nii_tool('save', out, fullfile(saveDestination,'concs','rawWaterScaled',[metsName{mm}  '.nii.gz']));
                 MRSCont.quantify.rawWaterScaled.(metsName{mm}) = out.img;
 
+                % Get CRLB threshold
+                tempCRLBThresh = MRSCont.opts.MRSI.Quantify.QC.rawWaterScaled.CRLBThreshold;
+                if length(tempCRLBThresh) > 1
+                    tempCRLBThresh = tempCRLBThresh(m);
+                end
+                MetaboliteQC_FWHM_SNR_CRLB((FWHM<MRSCont.opts.MRSI.Quantify.QC.FWHMThreshold) & ...
+                                         (SNR>MRSCont.opts.MRSI.Quantify.QC.SNRThreshold) & ...
+                                         (absCRLB>tempCRLBThresh))=3;
                 MetaboliteQC_FWHM_SNR_CRLB((FWHM<MRSCont.opts.MRSI.Quantify.QC.FWHMThreshold) & ...
                                            (SNR>MRSCont.opts.MRSI.Quantify.QC.SNRThreshold) & ...
-                                           (CRLB<MRSCont.opts.MRSI.Quantify.QC.CRLBThreshold) & ...
+                                           (absCRLB<tempCRLBThresh) & ...
                                            (out.img>percentile_val))=4;
     
                 out.img(out.img>percentile_val) =0;
@@ -418,16 +448,27 @@ for kk = 1:MRSCont.nDatasets
             if qtfyCSF      
                 MetaboliteQC_FWHM_SNR_CRLB = MetaboliteQC;
                 out.img = squeeze(squeeze(MRSI_model.amplitudes(mm,:,:,:))./MRSI_model_water.amplitudes(:,:,:)) * rawWaterScaledFactor.(metsName{mm})(1) ./ (1-fCSF);
+                absCRLB = CRLB .* out.img /100;
                 out.img(isnan(out.img)) =0;
                 out.img(isinf(out.img)) =0;
                 out.hdr.bitpix = 32;
+                % figure, imagesc(squeeze(out.img(:,:,3)))
                 percentile_val = prctile(out.img(:), MRSCont.opts.MRSI.Quantify.QC.PercentileThreshold);
                 nii_tool('save', out, fullfile(saveDestination,'concs','CSFWaterScaled',[metsName{mm}  '.nii.gz']));
                 MRSCont.quantify.CSFrawWaterScaled.(metsName{mm}) = out.img;
 
+
+                % Get CRLB threshold
+                tempCRLBThresh = MRSCont.opts.MRSI.Quantify.QC.CSFWaterScaled.CRLBThreshold;
+                if length(tempCRLBThresh) > 1
+                    tempCRLBThresh = tempCRLBThresh(m);
+                end
+                MetaboliteQC_FWHM_SNR_CRLB((FWHM<MRSCont.opts.MRSI.Quantify.QC.FWHMThreshold) & ...
+                                         (SNR>MRSCont.opts.MRSI.Quantify.QC.SNRThreshold) & ...
+                                         (absCRLB>tempCRLBThresh))=3;
                 MetaboliteQC_FWHM_SNR_CRLB((FWHM<MRSCont.opts.MRSI.Quantify.QC.FWHMThreshold) & ...
                                            (SNR>MRSCont.opts.MRSI.Quantify.QC.SNRThreshold) & ...
-                                           (CRLB<MRSCont.opts.MRSI.Quantify.QC.CRLBThreshold) & ...
+                                           (absCRLB<tempCRLBThresh) & ...
                                            (out.img>percentile_val))=4;
     
                 out.img(out.img>percentile_val) =0;
@@ -445,10 +486,12 @@ for kk = 1:MRSCont.nDatasets
             % Export tissue-corrected raw water scaled & QC map
             if qtfyTiss  
                 MetaboliteQC_FWHM_SNR_CRLB = MetaboliteQC;
-                out.img = squeeze(squeeze(MRSI_model.amplitudes(mm,:,:,:))./MRSI_model_water.amplitudes(:,:,:)) .* TissCorrWaterScaledFactor.(metsName{mm})(:,:,:);               
+                out.img = squeeze(squeeze(MRSI_model.amplitudes(mm,:,:,:))./MRSI_model_water.amplitudes(:,:,:)) .* TissCorrWaterScaledFactor.(metsName{mm})(:,:,:);
+                absCRLB = CRLB .* out.img /100;
                 out.img(isnan(out.img)) =0;
                 out.img(isinf(out.img)) =0;   
                 out.hdr.bitpix = 32;
+                % figure, imagesc(squeeze(out.img(:,:,3)))
                 % out.img = nonlocalMeansDenoise(out.img);
                 % out.img(isnan(out.img)) =0;
                 % out.img(isinf(out.img)) =0; 
@@ -456,9 +499,18 @@ for kk = 1:MRSCont.nDatasets
                 nii_tool('save', out, fullfile(saveDestination,'concs','TissCorrWaterScaled',[metsName{mm}  '.nii.gz']));
                 MRSCont.quantify.TissCorrWaterScaled.(metsName{mm}) = out.img;
 
+
+                 % Get CRLB threshold
+                tempCRLBThresh = MRSCont.opts.MRSI.Quantify.QC.TissCorrWaterScaled.CRLBThreshold;
+                if length(tempCRLBThresh) > 1
+                    tempCRLBThresh = tempCRLBThresh(m);
+                end
+                MetaboliteQC_FWHM_SNR_CRLB((FWHM<MRSCont.opts.MRSI.Quantify.QC.FWHMThreshold) & ...
+                                         (SNR>MRSCont.opts.MRSI.Quantify.QC.SNRThreshold) & ...
+                                         (absCRLB>tempCRLBThresh))=3;
                 MetaboliteQC_FWHM_SNR_CRLB((FWHM<MRSCont.opts.MRSI.Quantify.QC.FWHMThreshold) & ...
                                            (SNR>MRSCont.opts.MRSI.Quantify.QC.SNRThreshold) & ...
-                                           (CRLB<MRSCont.opts.MRSI.Quantify.QC.CRLBThreshold) & ...
+                                           (absCRLB<tempCRLBThresh) & ...
                                            (out.img>percentile_val))=4;
     
                 out.img(out.img>percentile_val) =0;
@@ -554,7 +606,7 @@ end
 function rawWaterScaledFactor = quantH2O(metsName, metsTR, waterTR, metsTE, waterTE,Bo,WaterVisibility)
 
 % Define constants
-PureWaterConc       = 1;            % mmol/L
+PureWaterConc       = 55500;            % mmol/L
 metsTE              = metsTE * 1e-3;    % convert to s
 waterTE             = waterTE * 1e-3;   % convert to s
 metsTR              = metsTR * 1e-3;    % convert to s
@@ -693,34 +745,34 @@ switch Bo
         relax.Asc   = [1340 1190 (125+105)/2 172];
         relax.Asp   = [1340 1190 (111+90)/2 148];
         relax.Cr    = [1460 1240 (148+144)/2 166]; % 3.03 ppm resonance; 3.92 ppm signal is taken care of by -CrCH2 during fitting
-        relax.Cr_methyl_only    = [1460 1240 (148+144)/2 166]; % 3.03 ppm resonance; 
+        relax.CrCH3    = [1460 1240 (148+144)/2 166]; % 3.03 ppm resonance; 
         relax.GABA  = [1310 1310 (102+75)/2 (102+75)/2]; % No WM estimate available; take GM estimate; both in good accordance with 88 ms reported by Edden et al
         relax.Glc   = [1340 1190 (117+88)/2 155]; % Glc1: [1310 1310 (128+90)/2 156];
         relax.Gln   = [1340 1190 (122+99)/2 168];
         relax.Glu   = [1270 1170 (135+122)/2 124];
         relax.Gly   = [1340 1190 (102+81)/2 152];
         relax.GPC   = [1300 1080 (274+222)/2 218]; % This is the Choline singlet (3.21 ppm, tcho2 in the paper); glycerol is tcho: [1310 1310 (257+213)/2 182]; % choline multiplet is tcho1: [1310 1310 (242+190)/2 178];
-        relax.GPC_pCh2_only   = [1300 1080 (274+222)/2 218]; % This is the Choline singlet (3.21 ppm, tcho2 in the paper); 
+        relax.GPCCH3   = [1300 1080 (274+222)/2 218]; % This is the Choline singlet (3.21 ppm, tcho2 in the paper); 
         relax.GSH   = [1340 1190 (100+77)/2 145]; % This is the cysteine signal (GSH1 in the paper), glycine is GSH: [1310 1310 (99+72)/2 145]; % glutamate is GSH2: [1310 1310 (102+76)/2 165];
         relax.Lac   = [1340 1190 (110+99)/2 159];
         relax.Ins   = [1230 1010 (244+229)/2 161];
         relax.NAA   = [1470 1350 (253+263)/2 343]; % This is the 2.008 ppm acetyl signal (naa in the paper); aspartyl is naa1: [1310 1310 (223+229)/2 310];
-        relax.NAA_Acetyl_only   = [1470 1350 (253+263)/2 343]; % This is the 2.008 ppm acetyl signal (naa in the paper); 
+        relax.NAAAce   = [1470 1350 (253+263)/2 343]; % This is the 2.008 ppm acetyl signal (naa in the paper); 
         relax.NAAG  = [1340 1190 (128+107)/2 185]; % This is the 2.042 ppm acetyl signal (naag in the paper); aspartyl is naag1: [1310 1310 (108+87)/2 180]; % glutamate is NAAG2: [1310 1310 (110+78)/2 157];
-        relax.NAAG_Acetyl_only  = [1340 1190 (128+107)/2 185]; % This is the 2.042 ppm acetyl signal (naag in the paper); aspartyl is naag1: [1310 1310 (108+87)/2 180]; 
+        relax.NAAGAc  = [1340 1190 (128+107)/2 185]; % This is the 2.042 ppm acetyl signal (naag in the paper); aspartyl is naag1: [1310 1310 (108+87)/2 180]; 
         relax.PCh   = [1300 1080 (274+221)/2 213]; % This is the singlet (3.20 ppm, tcho4 in the paper); multiple is tcho3: [1310 1310 (243+191)/2 178];
-        relax.PCh_trimethyl_only   = [1300 1080 (274+221)/2 213]; % This is the singlet (3.20 ppm, tcho4 in the paper); 
+        relax.PChCH3   = [1300 1080 (274+221)/2 213]; % This is the singlet (3.20 ppm, tcho4 in the paper); 
         relax.PCr   = [1460 1240 (148+144)/2 166]; % 3.03 ppm resonance; 3.92 ppm signal is taken care of by -CrCH2 during fitting; same as Cr
-        relax.PCr_ch3_only   = [1460 1240 (148+144)/2 166]; % 3.03 ppm resonance; 
+        relax.PCrCH3   = [1460 1240 (148+144)/2 166]; % 3.03 ppm resonance; 
         relax.PE    = [1340 1190 (119+86)/2 158];
         relax.Scy   = [1340 1190 (125+107)/2 170];
         relax.Tau   = [1340 1190 (123+102)/2 (123+102)/2]; % No WM estimate available; take GM estimate
         relax.tNAA  = [(1470+1340)/2 (1350+1190)/2 (253+263+128+107)/4 (343+185)/2]; % Mean values from NAA + NAAG
-        relax.tNAA_Acetyl  = [(1470+1340)/2 (1350+1190)/2 (253+263+128+107)/4 (343+185)/2]; % Mean values from NAA + NAAG
+        relax.tNAAAce  = [(1470+1340)/2 (1350+1190)/2 (253+263+128+107)/4 (343+185)/2]; % Mean values from NAA + NAAG
         relax.tCr  = [(1460+1460)/2 (1240+1240)/2 (148+144+148+144)/4 (166+166)/2]; % Mean values from Cr + PCr
-        relax.tCr_methyl  = [(1460+1460)/2 (1240+1240)/2 (148+144+148+144)/4 (166+166)/2]; % Mean values from Cr + PCr
+        relax.tCrCH3  = [(1460+1460)/2 (1240+1240)/2 (148+144+148+144)/4 (166+166)/2]; % Mean values from Cr + PCr
         relax.tCho  = [(1300+1080)/2 (1080+1080)/2 (274+222+274+221)/4 (218+213)/2]; % Mean values from GPC + PCh
-        relax.tCho_methyl  = [(1300+1080)/2 (1080+1080)/2 (274+222+274+221)/4 (218+213)/2]; % Mean values from GPC + PCh
+        relax.tChoCH3  = [(1300+1080)/2 (1080+1080)/2 (274+222+274+221)/4 (218+213)/2]; % Mean values from GPC + PCh
         relax.Glx  = [(1340+1270)/2 (1190+1170)/2 (122+99+135+122)/4 (168+124)/2]; % Mean values from Glu + Glx
 
         % Check if metabolite name is in the look-up table

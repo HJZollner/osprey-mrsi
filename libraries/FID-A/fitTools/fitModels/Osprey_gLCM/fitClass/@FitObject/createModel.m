@@ -531,8 +531,16 @@ function obj = createModel(obj)
     p       = length(xk);                                                       % Number of estimated parameter
     n       = length(res);                                                      % Number of points in model
     sigma   = sqrt(sos/n);                                                      % Sigma calculation for AIC
-    obj.Model{obj.step}.AIC     = - 2 * n * log(sigma) - 2*p;                   % AIC
-    obj.Model{obj.step}.AIC_c   = - 2 * n * log(sigma) - 2*(p+1)*(n/(n-p-2));   % AIC_c
-    obj.Model{obj.step}.BIC     = - 2 * n * log(sigma) - log(n)*p;              % BIC
+    obj.Model{obj.step}.AIC     = - 2 * n * log(sigma) + 2*p;                   % AIC
+    obj.Model{obj.step}.AIC_c   = - 2 * n * log(sigma) + 2*(p+1)*(p/(n-p-1));   % AIC_c
+    obj.Model{obj.step}.BIC     = - 2 * n * log(sigma) + log(n)*p;              % BIC
+    p = p - (2* length(metaboliteNames));
+    if Reg && strcmp(obj.Options{obj.step}.parametrizations.baseAmpl.type, 'spline')
+        p = p - size(obj.Options{obj.step}.parsOut.baseAmpl,2);
+        p = p + obj.Options{obj.step-1}.Regularization.ed(obj.Options{obj.step-1}.Regularization.OptimalRegParIndex);
+    end
+    obj.Model{obj.step}.rAIC     = - 2 * n * log(sigma) + 2*p;                   % AIC
+    obj.Model{obj.step}.rAIC_c   = - 2 * n * log(sigma) + 2*(p+1)*(p/(n-p-1));   % AIC_c
+    obj.Model{obj.step}.rBIC     = - 2 * n * log(sigma) + log(n)*p;              % BIC
     obj.Model{obj.step}.fitQAnumber =  sos/length(res);
 end
