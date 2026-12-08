@@ -354,7 +354,7 @@ end
 % to use and which metabolites to include.
 % MRSCont.opts.MRSI.GlobalConc.SliceIndices = [3];
 % MRSCont.opts.MRSI.GlobalConc.fGMpfWM = 0.8;
-% MRSCont.opts.MRSI.GlobalConc.metabolites = {'tNAA_Acetyl','tCr_methyl','tCho_mehtyl'};
+% MRSCont.opts.MRSI.GlobalConc.metabolites = {'tNAAAce','tChoCH3','tCrCH3'};
 % MRSCont.opts.MRSI.GlobalConc.quantities = {'TissCorrWaterScaled'};
 
 % You can also visualize the atlas analysis in an interactive plot by
@@ -388,7 +388,7 @@ end
 % MRSCont.opts.MRSI.atlas.FWHMThreshold = 14;
 % MRSCont.opts.MRSI.atlas.CRLBThreshold = [20,20,20];
 % MRSCont.opts.MRSI.atlas.SDThreshold = 3;
-% MRSCont.opts.MRSI.atlas.metabolites = {'tNAA_Acetyl','tCr_methyl','tCho_mehtyl'};
+% MRSCont.opts.MRSI.atlas.metabolites = {'tNAAAce','tChoCH3','tCrCH3'};
 % MRSCont.opts.MRSI.atlas.quantities = {'TissCorrWaterScaled','CRLBs'};
 
 if ~MRSCont.flags.didOverview
@@ -424,7 +424,7 @@ end
 % MRSCont.opts.MRSI.report.quantifications = {'tCr','rawWaterScaled','CSFrawWaterScaled','TissCorrWaterScaled'};
 % 
 % %Pick the metabolite names to be reported
-% MRSCont.opts.MRSI.report.metabolites = {'tNAA_Acetyl','tCr_methyl','tCho_mehtyl'}; % 'tNAA','tCr', 'tCho', 'Glx','mI'
+% MRSCont.opts.MRSI.report.metabolites = {'tNAAAce','tChoCH3','tCrCH3'}; % 'tNAA','tCr', 'tCho', 'Glx','mI'
 
 [MRSCont] = OspreyMRSIHTMLReport(MRSCont,1);
 end

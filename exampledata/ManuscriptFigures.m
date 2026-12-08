@@ -175,68 +175,68 @@ saveas(gcf,fullfile(FigurePath,'Figure_2_GlobalQC.fig'),'fig');
 close(gcf);
 
 % Metabolite maps
-out = osp_plotMetabolitemapsOverlay(MRSCont,'TissCorrWaterScaled','tNAA_Acetyl',slice,slice,1,30,0,'T1w_rMRSIloc',0.8,0);
+out = osp_plotMetabolitemapsOverlay(MRSCont,'TissCorrWaterScaled','tNAAAce',slice,slice,1,30,0,'T1w_rMRSIloc',0.8,0);
 set(gcf,'Renderer', 'painters');
 saveas(gcf,fullfile(FigurePath,'Figure_2_tNAA.pdf'),'pdf');
 saveas(gcf,fullfile(FigurePath,'Figure_2_tNAA.fig'),'fig');
 close(gcf);
-out = osp_plotMetabolitemapsOverlay(MRSCont,'TissCorrWaterScaled','tNAA_Acetyl',slice,slice,1,30,0,'T1w_rMRSIloc',0.8,1);
+out = osp_plotMetabolitemapsOverlay(MRSCont,'TissCorrWaterScaled','tNAAAce',slice,slice,1,30,0,'T1w_rMRSIloc',0.8,1);
 set(gcf,'Renderer', 'painters');
 saveas(gcf,fullfile(FigurePath,'Figure_2_tNAA_cbar.pdf'),'pdf');
 saveas(gcf,fullfile(FigurePath,'Figure_2_tNAA_cbar.fig'),'fig');
 close(gcf);
 
-out = osp_plotMetabolitemapsOverlay(MRSCont,'TissCorrWaterScaled','tCr_methyl',slice,slice,1,16,0,'T1w_rMRSIloc',0.8,0);
+out = osp_plotMetabolitemapsOverlay(MRSCont,'TissCorrWaterScaled','tCrCH3',slice,slice,1,16,0,'T1w_rMRSIloc',0.8,0);
 set(gcf,'Renderer', 'painters');
 saveas(gcf,fullfile(FigurePath,'Figure_2_tCr.pdf'),'pdf');
 saveas(gcf,fullfile(FigurePath,'Figure_2_tCr.fig'),'fig');
 close(gcf);
-out = osp_plotMetabolitemapsOverlay(MRSCont,'TissCorrWaterScaled','tCr_methyl',slice,slice,1,16,0,'T1w_rMRSIloc',0.8,1);
+out = osp_plotMetabolitemapsOverlay(MRSCont,'TissCorrWaterScaled','tCrCH3',slice,slice,1,16,0,'T1w_rMRSIloc',0.8,1);
 set(gcf,'Renderer', 'painters');
 saveas(gcf,fullfile(FigurePath,'Figure_2_tCr_cbar.pdf'),'pdf');
 saveas(gcf,fullfile(FigurePath,'Figure_2_tCr_cbar.fig'),'fig');
 close(gcf);
 
-out = osp_plotMetabolitemapsOverlay(MRSCont,'TissCorrWaterScaled','tCho_methyl',slice,slice,1,4,0,'T1w_rMRSIloc',0.8,0);
+out = osp_plotMetabolitemapsOverlay(MRSCont,'TissCorrWaterScaled','tChoCH3',slice,slice,1,4,0,'T1w_rMRSIloc',0.8,0);
 set(gcf,'Renderer', 'painters');
 saveas(gcf,fullfile(FigurePath,'Figure_2_tCho.pdf'),'pdf');
 saveas(gcf,fullfile(FigurePath,'Figure_2_tCho.fig'),'fig');
 close(gcf);
-out = osp_plotMetabolitemapsOverlay(MRSCont,'TissCorrWaterScaled','tCho_methyl',slice,slice,1,4,0,'T1w_rMRSIloc',0.8,1);
+out = osp_plotMetabolitemapsOverlay(MRSCont,'TissCorrWaterScaled','tChoCH3',slice,slice,1,4,0,'T1w_rMRSIloc',0.8,1);
 set(gcf,'Renderer', 'painters');
 saveas(gcf,fullfile(FigurePath,'Figure_2_tCho_cbar.pdf'),'pdf');
 saveas(gcf,fullfile(FigurePath,'Figure_2_tCho_cbar.fig'),'fig');
 close(gcf);
 
 % CRLB
-out = osp_plotMetabolitemapsOverlay(MRSCont,'CRLBs','tNAA_Acetyl',slice,slice,1,15,1,'T1w_rMRSIloc',0.8,0);
+out = osp_plotMetabolitemapsOverlay(MRSCont,'CRLBs','tNAAAce',slice,slice,1,15,1,'T1w_rMRSIloc',0.8,0);
 set(gcf,'Renderer', 'painters');
 saveas(gcf,fullfile(FigurePath,'Figure_2_tNAA_CRLBs.pdf'),'pdf');
 saveas(gcf,fullfile(FigurePath,'Figure_2_tNAA_CRLBs.fig'),'fig');
 close(gcf);
-out = osp_plotMetabolitemapsOverlay(MRSCont,'CRLBs','tNAA_Acetyl',slice,slice,1,15,1,'T1w_rMRSIloc',0.8,1);
+out = osp_plotMetabolitemapsOverlay(MRSCont,'CRLBs','tNAAAce',slice,slice,1,15,1,'T1w_rMRSIloc',0.8,1);
 set(gcf,'Renderer', 'painters');
 saveas(gcf,fullfile(FigurePath,'Figure_2_tNAA_cbar_CRLBs.pdf'),'pdf');
 saveas(gcf,fullfile(FigurePath,'Figure_2_tNAA_cbar_CRLBs.fig'),'fig');
 close(gcf);
 
-out = osp_plotMetabolitemapsOverlay(MRSCont,'CRLBs','tCr_methyl',slice,slice,1,15,1,'T1w_rMRSIloc',0.8,0);
+out = osp_plotMetabolitemapsOverlay(MRSCont,'CRLBs','tCrCH3',slice,slice,1,15,1,'T1w_rMRSIloc',0.8,0);
 set(gcf,'Renderer', 'painters');
 saveas(gcf,fullfile(FigurePath,'Figure_2_tCr_CRLBs.pdf'),'pdf');
 saveas(gcf,fullfile(FigurePath,'Figure_2_tCr_CRLBs.fig'),'fig');
 close(gcf);
-out = osp_plotMetabolitemapsOverlay(MRSCont,'CRLBs','tCr_methyl',slice,slice,1,15,1,'T1w_rMRSIloc',0.8,1);
+out = osp_plotMetabolitemapsOverlay(MRSCont,'CRLBs','tCrCH3',slice,slice,1,15,1,'T1w_rMRSIloc',0.8,1);
 set(gcf,'Renderer', 'painters');
 saveas(gcf,fullfile(FigurePath,'Figure_2_tCr_cbar_CRLBs.pdf'),'pdf');
 saveas(gcf,fullfile(FigurePath,'Figure_2_tCr_cbar_CRLBs.fig'),'fig');
 close(gcf);
 
-out = osp_plotMetabolitemapsOverlay(MRSCont,'CRLBs','tCho_methyl',slice,slice,1,15,1,'T1w_rMRSIloc',0.8,0);
+out = osp_plotMetabolitemapsOverlay(MRSCont,'CRLBs','tChoCH3',slice,slice,1,15,1,'T1w_rMRSIloc',0.8,0);
 set(gcf,'Renderer', 'painters');
 saveas(gcf,fullfile(FigurePath,'Figure_2_tCho_CRLBs.pdf'),'pdf');
 saveas(gcf,fullfile(FigurePath,'Figure_2_tCho_CRLBs.fig'),'fig');
 close(gcf);
-out = osp_plotMetabolitemapsOverlay(MRSCont,'CRLBs','tCho_methyl',slice,slice,1,50,1,'T1w_rMRSIloc',0.8,1);
+out = osp_plotMetabolitemapsOverlay(MRSCont,'CRLBs','tChoCH3',slice,slice,1,50,1,'T1w_rMRSIloc',0.8,1);
 set(gcf,'Renderer', 'painters');
 saveas(gcf,fullfile(FigurePath,'Figure_2_tCho_cbar_CRLBs.pdf'),'pdf');
 saveas(gcf,fullfile(FigurePath,'Figure_2_tCho_cbar_CRLBs.fig'),'fig');
@@ -251,7 +251,7 @@ close(gcf);
 
 
 % Global
-out = osp_plotGlobalConcentration(MRSCont,'tCho_methyl','TissCorrWaterScaled');
+out = osp_plotGlobalConcentration(MRSCont,'tChoCH3','TissCorrWaterScaled');
 set(gcf,'Renderer', 'painters');
 saveas(gcf,fullfile(FigurePath,'Figure_2_tCho_GlobalConc.pdf'),'pdf');
 saveas(gcf,fullfile(FigurePath,'Figure_2_tCho_GlobalConc.fig'),'fig');
@@ -545,68 +545,68 @@ close(gcf);
 
 
 % Metabolite maps
-out = osp_plotMetabolitemapsOverlay(MRSCont,'TissCorrWaterScaled','tNAA_Acetyl',slice,slice,1,30,0,'T1w_rMRSIloc',0.8,0);
+out = osp_plotMetabolitemapsOverlay(MRSCont,'TissCorrWaterScaled','tNAAAce',slice,slice,1,30,0,'T1w_rMRSIloc',0.8,0);
 set(gcf,'Renderer', 'painters');
 saveas(gcf,fullfile(FigurePath,'SI_Comp_Osprey_tNAA.pdf'),'pdf');
 saveas(gcf,fullfile(FigurePath,'SI_Comp_Osprey_tNAA.fig'),'fig');
 close(gcf);
-out = osp_plotMetabolitemapsOverlay(MRSCont,'TissCorrWaterScaled','tNAA_Acetyl',slice,slice,1,30,0,'T1w_rMRSIloc',0.8,1);
+out = osp_plotMetabolitemapsOverlay(MRSCont,'TissCorrWaterScaled','tNAAAce',slice,slice,1,30,0,'T1w_rMRSIloc',0.8,1);
 set(gcf,'Renderer', 'painters');
 saveas(gcf,fullfile(FigurePath,'SI_Comp_Osprey_tNAA_cbar.pdf'),'pdf');
 saveas(gcf,fullfile(FigurePath,'SI_Comp_Osprey_tNAA_cbar.fig'),'fig');
 close(gcf);
 
-out = osp_plotMetabolitemapsOverlay(MRSCont,'TissCorrWaterScaled','tCr_methyl',slice,slice,1,16,0,'T1w_rMRSIloc',0.8,0);
+out = osp_plotMetabolitemapsOverlay(MRSCont,'TissCorrWaterScaled','tCrCH3',slice,slice,1,16,0,'T1w_rMRSIloc',0.8,0);
 set(gcf,'Renderer', 'painters');
 saveas(gcf,fullfile(FigurePath,'SI_Comp_Osprey_tCr.pdf'),'pdf');
 saveas(gcf,fullfile(FigurePath,'SI_Comp_Osprey_tCr.fig'),'fig');
 close(gcf);
-out = osp_plotMetabolitemapsOverlay(MRSCont,'TissCorrWaterScaled','tCr_methyl',slice,slice,1,16,0,'T1w_rMRSIloc',0.8,1);
+out = osp_plotMetabolitemapsOverlay(MRSCont,'TissCorrWaterScaled','tCrCH3',slice,slice,1,16,0,'T1w_rMRSIloc',0.8,1);
 set(gcf,'Renderer', 'painters');
 saveas(gcf,fullfile(FigurePath,'SI_Comp_Osprey_tCr_cbar.pdf'),'pdf');
 saveas(gcf,fullfile(FigurePath,'SI_Comp_Osprey_tCr_cbar.fig'),'fig');
 close(gcf);
 
-out = osp_plotMetabolitemapsOverlay(MRSCont,'TissCorrWaterScaled','tCho_methyl',slice,slice,1,10,0,'T1w_rMRSIloc',0.8,0);
+out = osp_plotMetabolitemapsOverlay(MRSCont,'TissCorrWaterScaled','tChoCH3',slice,slice,1,10,0,'T1w_rMRSIloc',0.8,0);
 set(gcf,'Renderer', 'painters');
 saveas(gcf,fullfile(FigurePath,'SI_Comp_Osprey_tCho.pdf'),'pdf');
 saveas(gcf,fullfile(FigurePath,'SI_Comp_Osprey_tCho.fig'),'fig');
 close(gcf);
-out = osp_plotMetabolitemapsOverlay(MRSCont,'TissCorrWaterScaled','tCho_methyl',slice,slice,1,10,0,'T1w_rMRSIloc',0.8,1);
+out = osp_plotMetabolitemapsOverlay(MRSCont,'TissCorrWaterScaled','tChoCH3',slice,slice,1,10,0,'T1w_rMRSIloc',0.8,1);
 set(gcf,'Renderer', 'painters');
 saveas(gcf,fullfile(FigurePath,'SI_Comp_Osprey_tCho_cbar.pdf'),'pdf');
 saveas(gcf,fullfile(FigurePath,'SI_Comp_Osprey_tCho_cbar.fig'),'fig');
 close(gcf);
 
 % CRLB
-out = osp_plotMetabolitemapsOverlay(MRSCont,'CRLBs','tNAA_Acetyl',slice,slice,1,15,1,'T1w_rMRSIloc',0.8,0);
+out = osp_plotMetabolitemapsOverlay(MRSCont,'CRLBs','tNAAAce',slice,slice,1,15,1,'T1w_rMRSIloc',0.8,0);
 set(gcf,'Renderer', 'painters');
 saveas(gcf,fullfile(FigurePath,'SI_Comp_Osprey_tNAA_CRLBs.pdf'),'pdf');
 saveas(gcf,fullfile(FigurePath,'SI_Comp_Osprey_tNAA_CRLBs.fig'),'fig');
 close(gcf);
-out = osp_plotMetabolitemapsOverlay(MRSCont,'CRLBs','tNAA_Acetyl',slice,slice,1,15,1,'T1w_rMRSIloc',0.8,1);
+out = osp_plotMetabolitemapsOverlay(MRSCont,'CRLBs','tNAAAce',slice,slice,1,15,1,'T1w_rMRSIloc',0.8,1);
 set(gcf,'Renderer', 'painters');
 saveas(gcf,fullfile(FigurePath,'SI_Comp_Osprey_tNAA_cbar_CRLBs.pdf'),'pdf');
 saveas(gcf,fullfile(FigurePath,'SI_Comp_Osprey_tNAA_cbar_CRLBs.fig'),'fig');
 close(gcf);
 
-out = osp_plotMetabolitemapsOverlay(MRSCont,'CRLBs','tCr_methyl',slice,slice,1,15,1,'T1w_rMRSIloc',0.8,0);
+out = osp_plotMetabolitemapsOverlay(MRSCont,'CRLBs','tCrCH3',slice,slice,1,15,1,'T1w_rMRSIloc',0.8,0);
 set(gcf,'Renderer', 'painters');
 saveas(gcf,fullfile(FigurePath,'SI_Comp_Osprey_tCr_CRLBs.pdf'),'pdf');
 saveas(gcf,fullfile(FigurePath,'SI_Comp_Osprey_tCr_CRLBs.fig'),'fig');
 close(gcf);
-out = osp_plotMetabolitemapsOverlay(MRSCont,'CRLBs','tCr_methyl',slice,slice,1,15,1,'T1w_rMRSIloc',0.8,1);
+out = osp_plotMetabolitemapsOverlay(MRSCont,'CRLBs','tCrCH3',slice,slice,1,15,1,'T1w_rMRSIloc',0.8,1);
 set(gcf,'Renderer', 'painters');
 saveas(gcf,fullfile(FigurePath,'SI_Comp_Osprey_tCr_cbar_CRLBs.pdf'),'pdf');
 saveas(gcf,fullfile(FigurePath,'SI_Comp_Osprey_tCr_cbar_CRLBs.fig'),'fig');
 close(gcf);
 
-out = osp_plotMetabolitemapsOverlay(MRSCont,'CRLBs','tCho_methyl',slice,slice,1,15,1,'T1w_rMRSIloc',0.8,0);
+out = osp_plotMetabolitemapsOverlay(MRSCont,'CRLBs','tChoCH3',slice,slice,1,15,1,'T1w_rMRSIloc',0.8,0);
 set(gcf,'Renderer', 'painters');
 saveas(gcf,fullfile(FigurePath,'SI_Comp_Osprey_tCho_CRLBs.pdf'),'pdf');
 saveas(gcf,fullfile(FigurePath,'SI_Comp_Osprey_tCho_CRLBs.fig'),'fig');
 close(gcf);
-out = osp_plotMetabolitemapsOverlay(MRSCont,'CRLBs','tCho_methyl',slice,slice,1,15,1,'T1w_rMRSIloc',0.8,1);
+out = osp_plotMetabolitemapsOverlay(MRSCont,'CRLBs','tChoCH3',slice,slice,1,15,1,'T1w_rMRSIloc',0.8,1);
 set(gcf,'Renderer', 'painters');
 saveas(gcf,fullfile(FigurePath,'SI_Comp_Osprey_tCho_cbar_CRLBs.pdf'),'pdf');
 saveas(gcf,fullfile(FigurePath,'SI_Comp_Osprey_tCho_cbar_CRLBs.fig'),'fig');
@@ -690,9 +690,9 @@ saveas(gcf,fullfile(FigurePath,'SI_Comp_LCModel_tCho_cbar_CRLBs.fig'),'fig');
 close(gcf);
 
 %% Diff maps
-MRSCont.quantify.TissCorrWaterScaled_diff.tNAAAce =  OspreyQuantify.TissCorrWaterScaled.tNAA_Acetyl-MRSCont.quantify.TissCorrWaterScaled.tNAAAce; 
-MRSCont.quantify.TissCorrWaterScaled_diff.tCrCH3 = OspreyQuantify.TissCorrWaterScaled.tCr_methyl - MRSCont.quantify.TissCorrWaterScaled.tCrCH3;
-MRSCont.quantify.TissCorrWaterScaled_diff.tChoCH3 =  OspreyQuantify.TissCorrWaterScaled.tCho_methyl - MRSCont.quantify.TissCorrWaterScaled.tChoCH3;
+MRSCont.quantify.TissCorrWaterScaled_diff.tNAAAce =  OspreyQuantify.TissCorrWaterScaled.tNAAAce-MRSCont.quantify.TissCorrWaterScaled.tNAAAce; 
+MRSCont.quantify.TissCorrWaterScaled_diff.tCrCH3 = OspreyQuantify.TissCorrWaterScaled.tCrCH3 - MRSCont.quantify.TissCorrWaterScaled.tCrCH3;
+MRSCont.quantify.TissCorrWaterScaled_diff.tChoCH3 =  OspreyQuantify.TissCorrWaterScaled.tChoCH3 - MRSCont.quantify.TissCorrWaterScaled.tChoCH3;
 
 % DIFF
 out = osp_plotMetabolitemapsOverlay(MRSCont,'TissCorrWaterScaled_diff','tNAAAce',3,3,3,[-15 15],1,'T1w_rMRSIloc',0.8,0);
@@ -733,7 +733,7 @@ slice2 = 4;
 % tNAAAce, tCrCH3, tChoCH3
 LCM.brain = MRSCont.MRSImask;  
 LCM.tNAA = reshape(MRSCont.quantify.TissCorrWaterScaled.tNAAAce(:,:,slice1:slice2),1,[]);      
-Osp.tNAA = reshape(OspreyQuantify.TissCorrWaterScaled.tNAA_Acetyl(:,:,slice1:slice2),1,[]);
+Osp.tNAA = reshape(OspreyQuantify.TissCorrWaterScaled.tNAAAce(:,:,slice1:slice2),1,[]);
 
 LCM.tNAA(LCM.tNAA>30) = NaN;
 Osp.tNAA(Osp.tNAA>30) = NaN;
@@ -791,7 +791,7 @@ xlabel('average')
 ylabel('difference (Osprey-LCModel)')
 
 LCM.tCr = reshape(MRSCont.quantify.TissCorrWaterScaled.tCrCH3(:,:,slice1:slice2),1,[]);      
-Osp.tCr = reshape(OspreyQuantify.TissCorrWaterScaled.tCr_methyl(:,:,slice1:slice2),1,[]);
+Osp.tCr = reshape(OspreyQuantify.TissCorrWaterScaled.tCrCH3(:,:,slice1:slice2),1,[]);
 
 LCM.tCr(LCM.tCr>16) = NaN;
 Osp.tCr(Osp.tCr>16) = NaN;
@@ -847,7 +847,7 @@ ylabel('difference (Osprey-LCModel)')
 
 
 LCM.tCho = reshape(MRSCont.quantify.TissCorrWaterScaled.tChoCH3(:,:,slice1:slice2),1,[]);      
-Osp.tCho = reshape(OspreyQuantify.TissCorrWaterScaled.tCho_methyl(:,:,slice1:slice2),1,[]);
+Osp.tCho = reshape(OspreyQuantify.TissCorrWaterScaled.tChoCH3(:,:,slice1:slice2),1,[]);
 
 LCM.tCho(LCM.tCho>10) = NaN;
 Osp.tCho(Osp.tCho>10) = NaN;
