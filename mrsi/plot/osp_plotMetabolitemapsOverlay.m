@@ -172,17 +172,29 @@ isQC = contains(quantification, 'QC') && ~contains(quantification, 'QCfilt');
 
 %% Apply percentile cleanup if requested (only for non-QC plots)
 if ~isQC
-    if percentile_clean == 1
-        plotMap_temp = squeeze(plotMap(:, :, idx_start:idx_end));
-        max_val_clean = prctile(plotMap_temp(:), 97);
+    if length(percentile_clean) == 1
+        if percentile_clean == 1
+            plotMap_temp = squeeze(plotMap(:, :, idx_start:idx_end));
+            max_val_clean = prctile(plotMap_temp(:), 97);
+            if ~clip
+                plotMap(plotMap > max_val_clean) = NaN;
+            end
+        elseif percentile_clean > 1
+            % Use manual max valu
+            max_val_clean = percentile_clean;
+            if ~clip
+                plotMap(plotMap > max_val_clean) = NaN;
+            end
+        end
+        min_val_clean = 0;
+    else
+        max_val_clean = percentile_clean(2);
         if ~clip
             plotMap(plotMap > max_val_clean) = NaN;
         end
-    elseif percentile_clean > 1
-        % Use manual max valu
-        max_val_clean = percentile_clean;
+        min_val_clean = percentile_clean(1);
         if ~clip
-            plotMap(plotMap > max_val_clean) = NaN;
+            plotMap(plotMap < min_val_clean) = NaN;
         end
     end
 end
@@ -190,22 +202,31 @@ end
 %% Calculate colormap range
 plotMap_temp = plotMap(:, :, idx_start:idx_end);
 if ~isQC
-    if percentile_clean == 1
-        valid_values = plotMap_temp(~isnan(plotMap_temp) & plotMap_temp > 0);
-        if ~isempty(valid_values)
-            max_val_cmap = prctile(valid_values, 97);
-        else
-            max_val_cmap = 1;
+    if length(percentile_clean) == 1
+        if percentile_clean == 1
+            valid_values = plotMap_temp(~isnan(plotMap_temp) & plotMap_temp > 0);
+            if ~isempty(valid_values)
+                max_val_cmap = prctile(valid_values, 97);
+            else
+                max_val_cmap = 1;
+            end
+        elseif percentile_clean > 1
+            max_val_cmap = percentile_clean;
+            else
+            max_val_cmap = max(plotMap_temp(:), [], 'all');
         end
-    elseif percentile_clean > 1
-        max_val_cmap = percentile_clean;
-        else
-        max_val_cmap = max(plotMap_temp(:), [], 'all');
+        cmap_sz = max_val_cmap / 255;
+        min_val_cmap = 0;
+    else
+        max_val_cmap = percentile_clean(2);
+        min_val_cmap = percentile_clean(1);
+        cmap_sz = (max_val_cmap - min_val_cmap) / 255;
     end
 else
     max_val_cmap = max(plotMap_temp(:), [], 'all');
+    cmap_sz = max_val_cmap / 255;
 end
-cmap_sz = max_val_cmap / 255;
+
 
 %% Setup colormap
 if isQC
@@ -225,10 +246,17 @@ if isQC
     end
 else
     % Standard colormaps for metabolite maps
-    if viridis_map
+    if viridis_map == 0
+        custom_cmap = hot(256);
+    else if viridis_map == 1
         custom_cmap = viridis(256);
     else
-        custom_cmap = hot(256);
+        n = 256; 
+        anchors = [1 0 0; ... % Red 
+        1 1 1; ... % White (center)
+        0 0.5 0]; ... % Green
+        custom_cmap = interp1(linspace(0, 1, size(anchors, 1)), anchors, linspace(0, 1, n));
+        end
     end
 end
 
@@ -263,15 +291,15 @@ hold on;
 %% Plot metabolite map overlay
 osp_plot_quickmap_overlay(plotMap, voxel_mask, vertices_display, ...
     MRSCont.raw{1}.nXvoxels, idx_start, idx_end, slices_per_row, ...
-    tile_width, tile_height, custom_cmap, cmap_sz, alpha, orientation_info, display_info, isQC);
+    tile_width, tile_height, custom_cmap, cmap_sz, alpha, orientation_info, display_info, isQC,[min_val_cmap max_val_cmap],~clip);
 
 %% Setup colormap and colorbar
 colormap(custom_cmap);
 
 if exist('clim') % after R2022a
-    clim([0 max_val_cmap]);
+    clim([min_val_cmap max_val_cmap]);
 else
-    caxis([0 max_val_cmap])
+    caxis([min_val_cmap max_val_cmap])
 end
 
 if cbar
