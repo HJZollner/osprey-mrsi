@@ -1,9 +1,9 @@
-function [MRSCont] = MRSI_gLCM_wrapper(MRSCont, ModelProcedureFileMetabolites, ModelProcedureFileWater, BasisSetFile, MetabSpecName, parallel_flag,zero_fill)
-%% MRSI_gLCM_wrapper(MRSCont, ModelProcedureFileMetabolites, ModelProcedureFileWater, BasisSetFile, MetabSpecName, parallel_flag,zero_fill)ll
-%   Performs MRSI modeling ussing the generalized LCM algorithm in Osprey
+function [MRSCont] = MRSI_gLCM_wrapper(MRSCont, ModelProcedureFileMetabolites, ModelProcedureFileWater, BasisSetFile, MetabSpecName, parallel_flag,zero_fill,AIC_tests)
+%% MRSI_gLCM_wrapper(MRSCont, ModelProcedureFileMetabolites, ModelProcedureFileWater, BasisSetFile, MetabSpecName, parallel_flag,zero_fill,AIC_tests)
+%   Performs MRSI modeling using the generalized LCM algorithm in Osprey
 %
 %   USAGE:
-%       MRSCont = MRSI_gLCM_wrapper(MRSCont, ModelProcedureFileMetabolites, ModelProcedureFileWater, BasisSetFile, MetabSpecName, parallel_flag,zero_fill)
+%       MRSCont = MRSI_gLCM_wrapper(MRSCont, ModelProcedureFileMetabolites, ModelProcedureFileWater, BasisSetFile, MetabSpecName, parallel_flag,zero_fill,AIC_tests)
 %
 %   INPUTS:
 %       MRSCont  = Osprey data container.
@@ -13,6 +13,7 @@ function [MRSCont] = MRSI_gLCM_wrapper(MRSCont, ModelProcedureFileMetabolites, M
 %       MetabSpecName = Name of the metaoblite spectum to model
 %       parallel_flag = perfom parallel computing (toolbox required)
 %       zero_fill = do zero-fill in time domain 
+%       AIC_tests = module is used for AIC tests
 %
 %
 %   OUTPUTS:
@@ -55,7 +56,7 @@ end
 % Here we run the modeling of the water MRSI files if included in MRS
 % container
 
-if MRSCont.flags.hasWater
+if MRSCont.flags.hasWater && ~AIC_tests
     waterFitTime = tic;
     MRSCont.processed.w{1}.nucleus = {'1H'};
     x_vec=[];
@@ -370,37 +371,37 @@ end
         end
         WaitMessage.Destroy;
         delete(p);
-        model_temp = cell(MRSCont.processed.(MetabSpecName){1}.nXvoxels,MRSCont.processed.(MetabSpecName){1}.nYvoxels,MRSCont.processed.(MetabSpecName){1}.nZvoxels);
+        
 
-        % Reorder the results into a matrix
-        for vx = 1:  length(data_vec)         
-           model_temp{x_vec(vx),y_vec(vx),z_vec(vx)} = model{vx};
-        end
-        model = model_temp;       
     else    % Sequential processing
         for vx = 1:  length(data_vec)
                 model(vx) = Osprey_gLCM(data_vec(vx),ModelProcedureCell{1},0,~zero_fill,scaleData,0,0,BASIS,1,1);
                 WaitMessage.Send;
         end
         WaitMessage.Destroy;
-        model_temp = cell(MRSCont.processed.(MetabSpecName){1}.nXvoxels,MRSCont.processed.(MetabSpecName){1}.nYvoxels,MRSCont.processed.(MetabSpecName){1}.nZvoxels);
+    end
 
+    if ~AIC_tests
+        model_temp = cell(MRSCont.processed.(MetabSpecName){1}.nXvoxels,MRSCont.processed.(MetabSpecName){1}.nYvoxels,MRSCont.processed.(MetabSpecName){1}.nZvoxels);   
         % Reorder the results into a matrix
         for vx = 1:  length(data_vec)         
            model_temp{x_vec(vx),y_vec(vx),z_vec(vx)} = model{vx};
         end
-        model = model_temp;
+        MRSCont.fit.metab = model_temp; 
+    else
+        MRSCont.fit.AICtest = model;
     end
-    MRSCont.fit.metab = model;
 
-    %% Update flags, duration and save the final MRS container
-    MRSCont.flags.didFit = 1;
-    time = toc(metFitTime);
-    MRSCont.runtime.FitMet = time;
-    MRSCont.runtime.Fit = MRSCont.runtime.Fit + MRSCont.runtime.FitMet;
-    save(fullfile(outputFolder, outputFile), 'MRSCont','-v7.3');
-
-    %% Export the model results
-    export_model_to_NII(MRSCont,MRSCont.processed.(MetabSpecName){1},MRSCont.fit.metab ,fullfile(outputFolder,'nii-export',['fit_raw_metab']));
+    if ~AIC_tests
+        %% Update flags, duration and save the final MRS container
+        MRSCont.flags.didFit = 1;
+        time = toc(metFitTime);
+        MRSCont.runtime.FitMet = time;
+        MRSCont.runtime.Fit = MRSCont.runtime.Fit + MRSCont.runtime.FitMet;
+        save(fullfile(outputFolder, outputFile), 'MRSCont','-v7.3');
+    
+        %% Export the model results
+        export_model_to_NII(MRSCont,MRSCont.processed.(MetabSpecName){1},MRSCont.fit.metab ,fullfile(outputFolder,'nii-export',['fit_raw_metab']));
+    end
 end
     

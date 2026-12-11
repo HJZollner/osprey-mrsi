@@ -143,11 +143,6 @@ end
 %% Transform vertices to match displayed image
 [vertices_display] = osp_transform_vertices_for_display(vertices_voxel, Coreg_img, orientation_info, display_info, MRSI_vol);
 
-% Also transform for MRSI voxel space (needed for slice selection)
-vertices_homogeneous = [vertices, ones(size(vertices, 1), 1)];
-vertices_MRSI_voxel = (MRSI_vol.mat \ vertices_homogeneous')';
-vertices_MRSI_voxel = vertices_MRSI_voxel(:, 1:3);
-
 max_val = prctile(Coreg_img_display(:), 99.5);
 
 
@@ -175,19 +170,19 @@ ylim([currentY(1) - buffer, currentY(2) + buffer]);
 for vox = 1 : NumberOfSpecs
     ind = (VoxelIndicesOverlay(vox,2)*MRSCont.raw{1}.nXvoxels+VoxelIndicesOverlay(vox,1)) * 8;
     if fillOut
-        tri = delaunay(double(vertices_voxel((1:4)+ind, 1)), double(vertices_voxel((1:4)+ind, 2)));
-        trisurf(tri, vertices_voxel((1:4)+ind, 1), vertices_voxel((1:4)+ind, 2), vertices_voxel((1:4)+ind, 3),...
+        tri = delaunay(double(vertices_display((1:4)+ind, 2)), double(vertices_display((1:4)+ind, 1)));
+        trisurf(tri, vertices_display((1:4)+ind, 2), vertices_display((1:4)+ind, 1), vertices_display((1:4)+ind, 3),...
                'LineWidth',1,'FaceColor',VoxColors(vox,:),'EdgeColor', 'none', 'FaceAlpha',0.95);
     else
-        plot(vertices_voxel((1:4)+ind, 1), vertices_voxel((1:4)+ind, 2),'.','Color',VoxColors(vox,:), 'MarkerSize', 12)
+        plot(vertices_voxel((1:4)+ind, 2), vertices_voxel((1:4)+ind, 1),'.','Color',VoxColors(vox,:), 'MarkerSize', 12)
     end
 end
 
 if addGrid
-    valid_vertices = abs(vertices_voxel(:, 3) - VoxelIndices(1,3)) < 1; 
+    valid_vertices = abs(vertices_display(:, 3) - VoxelIndices(1,3)) < 1; 
 
-      plot(vertices_voxel(valid_vertices, 1) , ...
-     vertices_voxel(valid_vertices, 2),'.','Color',[254/255 186/255 47/255], 'MarkerSize', 4);    
+      plot(vertices_display(valid_vertices, 2) , ...
+     vertices_display(valid_vertices, 1),'.','Color',[254/255 186/255 47/255], 'MarkerSize', 4);    
 end
 
 ax = gca;

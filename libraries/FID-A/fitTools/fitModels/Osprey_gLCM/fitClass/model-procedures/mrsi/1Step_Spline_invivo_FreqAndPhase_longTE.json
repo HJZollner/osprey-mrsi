@@ -16,8 +16,8 @@
       "basisset": {
         "spec": 1,
         "include": [
-          "Cr_methyl_only","Cr_methylene_only","GPC_pCh2_only","NAA_Acetyl_only","NAAG_Acetyl_only",
-          "PCh_trimethyl_only","PCr_ch2nhnh_only","PCr_ch3_only"
+          "CrCH3","CrCH2","GPCCH3","NAAAce","NAAGAc",
+          "PChCH3","PCrCH2","PCrCH3"
         ]
       },
       "fit_opts": {

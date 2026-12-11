@@ -118,10 +118,23 @@ for kk = 1:MRSCont.nDatasets
     end
 
     if MRSCont.flags.hasWater
+        if isfield(MRSCont.opts.MRSI,'mrsiReconParams')
+            if MRSCont.opts.MRSI.mrsiReconParams.flag
+                doCSRecon = 1;
+            else
+                doCSRecon = 0;
+            end
+        else
+            doCSRecon = 0;
+        end
         
          [~] = printLog('OspreyLoadWater',kk,MRSCont.nDatasets,progressText,MRSCont.flags.isGUI ,MRSCont.flags.isMRSI); 
-        [~, k_fft2_wat_ref_no_k_zfill, k_sort_b4_2dfft,coilcombos, ~] = process_wat_ref(MRSCont.files_w{kk}, k_zfill, 'water reference',coilcombo);
-        save(fullfile(outputFolder,'water_k_sort.mat'),'k_sort_b4_2dfft');
+         if ~doCSRecon
+            [~, k_fft2_wat_ref_no_k_zfill, k_sort_b4_2dfft,coilcombos, ~,~,~] = process_wat_ref(MRSCont.files_w{kk}, k_zfill, 'water reference',coilcombo,doCSRecon);
+            save(fullfile(outputFolder,'water_k_sort.mat'),'k_sort_b4_2dfft');
+         else
+             [~, ~, ~,~, ~,Water_ctkkk,Water_kmask] = process_wat_ref(MRSCont.files_w{kk}, k_zfill, '3D FID',coilcombo,doCSRecon);
+         end
     end
 
     [~] = printLog('OspreyLoad',kk,MRSCont.nDatasets,progressText,MRSCont.flags.isGUI ,MRSCont.flags.isMRSI); 
@@ -173,14 +186,22 @@ for kk = 1:MRSCont.nDatasets
     % Determine number of data points per scan
     n_points = data.kspace_properties.F_resolution(1);
      % Determine number of data points per scan
-    kz_tot = data.kspace_properties.number_of_locations(1);
+    if ~doCSRecon
+        kz_tot = data.kspace_properties.number_of_locations(1);
+    else
+        kz_tot = abs(data.kspace_properties.kz_range(1,1)) + abs(data.kspace_properties.kz_range(1,2)) +1 ;
+    end
      % Determine number of data points per scan
     kx_tot = abs(data.kspace_properties.kx_range(1,1)) + abs(data.kspace_properties.kx_range(1,2)) +1 ;
      % Determine number of data points per scan
     ky_tot = abs(data.kspace_properties.ky_range(1,1)) + abs(data.kspace_properties.ky_range(1,2)) +1 ;
     
-    if kz_tot > 1 && MRSCont.flags.isMEGA
+    if kz_tot > 1 && MRSCont.flags.isMEGA && ~doCSRecon
         seq_type = 'MEGA multislice';
+    end
+
+    if doCSRecon
+        seq_type = '3D FID';
     end
 
     if strcmp(seq_type,'MEGA-PRESS')
@@ -193,7 +214,11 @@ for kk = 1:MRSCont.nDatasets
     
     data.kx = data.kx + abs(min(data.kx)) + 1;
     data.ky = data.ky + abs(min(data.ky)) + 1;
-    data.loca = data.loca + abs(min(data.loca)) + 1;
+    if ~strcmp(seq_type,'3D FID')
+        data.loca = data.loca + abs(min(data.loca)) + 1;
+    else
+        data.kz = data.kz + abs(min(data.kz)) + 1;
+    end
     data.aver = data.aver + 1;
     data.chan = data.chan + 1;
     data.extr1 = data.extr1 + 1;
@@ -339,6 +364,10 @@ for kk = 1:MRSCont.nDatasets
 
     disp('Reorganizing k-space locations.')
         k_sort = zeros(kz_tot,kx_tot, ky_tot, n_coils, n_points,n_averages);
+        if strcmp(seq_type, '3D FID')
+            k_sort = zeros(n_coils,n_points,kx_tot, ky_tot,kz_tot);
+            kmask = zeros(kx_tot,ky_tot,kz_tot);
+        end
         
         first = [data.loca(1+noise_line),data.kx(1+noise_line), data.ky(1+noise_line)];
         
@@ -352,6 +381,9 @@ for kk = 1:MRSCont.nDatasets
                 k_sort(data.loca(dl+noise_line),data.kx(dl+noise_line), data.ky(dl+noise_line), data.chan(dl+noise_line), :,data.extr2(dl+noise_line)) = data_matrix(dl,:); 
             elseif strcmp(seq_type, 'sLASER singleslice')        % sLASER single slice  
                 k_sort(data.loca(dl+noise_line),data.kx(dl+noise_line), data.ky(dl+noise_line), data.chan(dl+noise_line), :,data.aver(dl+noise_line)) = data_matrix(dl,:); 
+            elseif strcmp(seq_type, '3D FID')        % 3D FID MRSI
+                k_sort(data.chan(dl+noise_line),:,data.kx(dl+noise_line), data.ky(dl+noise_line),data.kz(dl+noise_line)) = data_matrix(dl,:); 
+                kmask(data.kx(dl+noise_line),data.ky(dl+noise_line),data.kz(dl+noise_line)) = 1;
             end
         end
          if strcmp(seq_type, 'MEGA multislice')
@@ -416,8 +448,37 @@ for kk = 1:MRSCont.nDatasets
         % --------------- %
         % Apply a Hanning filter on k-space data to improve the PSF
         
+        if ~doCSRecon
+            save(fullfile(outputFolder,'k_sort.mat'),'k_sort');
+        else
+            mrsiData_ctkkk = k_sort;
+            mrsiReconParams = MRSCont.opts.MRSI.mrsiReconParams;    
+            mrsiReconParams.FieldStrength = Larmor/42.577;
+            mrsiReconParams.Log_Dir
+            mrsiReconParams.Results_Dir
+            mrsiReconParams.AcqDelay = te * E-3; %TE ms
+            mrsiReconParams.kmask = kmask;
+            mrProt.Nlines = kx;
+            mrProt.Ncol = ky;
+            mrProt.Nslc = kz;
+            mrProt.VOIHeight = geometry.size.ap;
+            mrProt.VOIWidth = geometry.size.lr;
+            mrProt.VOI3D = geometry.size.cc;
+            mrProt.FOVHeight = geometry.size.ap;
+            mrProt.FOVWidth = geometry.size.lr;
+            mrProt.FOV3D = geometry.phase_encoding_fov;
+            mrProt.DwellTime=1/sw;
+            mrProt.NMRFreq = Larmor;
+            mrProt.TE = te * E-3; %TE ms
+            mrProt.PtsBeforeEcho = 0;
+            mrsiReconParams.mrProt = mrProt;
+            mrsiReconParams.Water_ctkkk = Water_ctkkk;
+            mrsiReconParams.Water_kmask = Water_kmask;
+            mrsiReconParams.Water_mrProt = mrProt;
+            clear Water_ctkkk k_sort Water_kmask kmask
+        end
 
-        save(fullfile(outputFolder,'k_sort.mat'),'k_sort');
+        
 
 
         if kz_tot > 1

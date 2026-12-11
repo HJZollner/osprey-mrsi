@@ -166,11 +166,14 @@ end
     out = figure('Visible','off');
 
 %% Get colormap
-if ~viridis_map
-    set(out, 'Color', [0 0 0]);
-else
-    vir = viridis;
-    set(out, 'Color', vir(1,:));
+if viridis == 0
+        set(out, 'Color', [0 0 0]);
+    else if viridis == 1
+            vir = viridis;
+            set(out, 'Color', vir(1,:));
+    else
+            set(out, 'Color', [0 0 0]);
+    end
 end
 
 %% Get output map
@@ -193,19 +196,30 @@ end
 plotMapTemp = squeeze(plotMap(:, :, idx_start:idx_end));
 
 %% Apply percentile filter if requested
-if percentile_clean == 1
-    max_val_clean = prctile(plotMapTemp(:), 97);
-    if ~clip
-        plotMap(plotMap > max_val_clean) = NaN;
-    end
-    elseif percentile_clean > 1
-        % Use manual max value
-        max_val_clean = percentile_clean;
+if length(percentile_clean) == 1
+    if percentile_clean == 1
+        max_val_clean = prctile(plotMapTemp(:), 97);
         if ~clip
             plotMap(plotMap > max_val_clean) = NaN;
         end
+        elseif percentile_clean > 1
+            % Use manual max value
+            max_val_clean = percentile_clean;
+            if ~clip
+                plotMap(plotMap > max_val_clean) = NaN;
+            end
+    end
+    min_val_clean = 0;
+else
+    max_val_clean = percentile_clean(2);
+    if ~clip
+        plotMap(plotMap > max_val_clean) = NaN;
+    end
+    min_val_clean = percentile_clean(1);
+    if ~clip
+        plotMap(plotMap < min_val_clean) = NaN;
+    end
 end
-
 %% Prepare map for display with correct orientation
 % Create a pseudo display_info structure for the map
 display_info.convention = convention;
@@ -350,37 +364,54 @@ tile_width = size(plotMap_display, 2);
 
 %% Calculate display range
 if ~(contains(quantification,'QC') && ~contains(quantification,'QCfilt'))
-    if percentile_clean == 1
-            max_val = prctile(plotMapTemp, 97);
-    elseif percentile_clean > 1
-        max_val = percentile_clean;
-        else
-        max_val = max(plotMapTemp(:), [], 'all');
+    if length(percentile_clean) == 1
+        if percentile_clean == 1
+            max_val = prctile(plotMapTemp(:), 97);          
+        elseif percentile_clean > 1
+            max_val = percentile_clean;
+            else
+                max_val = max(plotMapTemp(:), [], 'all');
+        end
+        min_val = 0;
+    else
+        max_val= percentile_clean(2);
+        min_val = percentile_clean(1);
+
     end
 else
     max_val = max(plotMapTemp(:), [], 'all');
+    min_val = 0;
 end
 
 %% Display montage
 montage(squeeze(plotMap_display(:, :, idx_start:idx_end)), ...
     'ThumbnailSize', [tile_height, tile_width], ...
     'Size', [ceil(num_slices/slices_per_row), slices_per_row], ...
-    'DisplayRange', [0 max_val]);
+    'DisplayRange', [min_val max_val]);
 
 axis image;
 hold on;
 
 %% Setup colormap
-if viridis_map
-    colormap viridis
-else
-    colormap gray
+if viridis == 0
+        colormap gray
+    else if viridis == 1
+            colormap viridis
+    else
+        n = 256; 
+        anchors = [1 0 0; ... % Red 
+        1 1 1; ... % White (center)
+        0 0.5 0]; ... % Green
+        cmap = interp1(linspace(0, 1, size(anchors, 1)), anchors, linspace(0, 1, n));
+        colormap(cmap)
+    end
 end
 
+
 if exist('clim') % after R2022a
-    clim([0 max_val]);
+    clim([min_val max_val]);
 else
-    caxis([0 max_val])
+    caxis([min_val max_val])
 end
 
 %% Handle QC-specific colormap

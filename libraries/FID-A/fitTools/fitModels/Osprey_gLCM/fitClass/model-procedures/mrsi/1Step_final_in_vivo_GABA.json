@@ -39,8 +39,8 @@
       "parametrizations": {
         "metAmpl": {
         "sc":{
-              "adj": ["NAAG_Acetyl_only"],
-              "fix": ["NAA_Acetyl_only"],
+              "adj": ["NAAG"],
+              "fix": ["NAA"],
               "fix_factor":[1],
               "ex": [0.15],
               "sd": [0.15],

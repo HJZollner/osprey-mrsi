@@ -69,8 +69,10 @@ function [vertices_display] = osp_transform_vertices_for_display(vertices_voxel,
         half_voxel_offset_3d = [half_voxel_offset(:)', 0];
         
         if n_dims < 3
+            % perm_truncated = perm(perm <= n_dims);
+            % vertices_display = vertices_voxel(:, perm_truncated);
             perm_truncated = perm(perm <= n_dims);
-            vertices_display = vertices_voxel(:, perm_truncated);
+            vertices_display = vertices_voxel(:, perm);
             img_size = img_size(perm(1:n_dims));
             half_voxel_offset = half_voxel_offset_3d(perm(1:n_dims));
         else
@@ -96,9 +98,9 @@ function [vertices_display] = osp_transform_vertices_for_display(vertices_voxel,
         case 'axial'
             % No offset needed for axial
         case {'sagittal', 'coronal', 'oblique'}
-            if display_info.permuted
-                vertices_display(:, 1) = vertices_display(:, 1);
-                vertices_display(:, 2) = vertices_display(:, 2);
-            end
+            % if display_info.permuted
+                vertices_display(:, 1) = vertices_display(:, 1)+ half_voxel_offset(1);
+                vertices_display(:, 2) = vertices_display(:, 2)+ half_voxel_offset(2);
+            % end
     end
 end
