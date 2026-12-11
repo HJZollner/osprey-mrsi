@@ -97,7 +97,7 @@ Should you publish material that made use of Osprey-MRSI, please cite the follow
 This work has been supported by NIH grants R01 EB016089, P41 EB15909, P41 EB031771, R01 EB023963, K99/R00 AG062230, R21 EB033516, R01 EB035529, and K99/R00 AG 080084.
 
 We also wish to thank the following individuals for their contributions to the
-development of Osprey and shared processing code:
+development of Osprey-MRSI and shared processing code:
 
 - Georg Oeltzschner (Johns Hopkins University, Baltimore, MD)
 - Alexander R. Craven (Haukeland University, Bergen)
