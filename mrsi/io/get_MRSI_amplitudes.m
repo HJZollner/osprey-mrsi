@@ -28,7 +28,7 @@ function MRSI_model = get_MRSI_amplitudes(FitMatrix)
 
     % Get metabolite names from fit object
     non_zero = find(~cellfun('isempty', FitMatrix));
-    temp = FitMatrix{non_zero(1)};
+    temp = FitMatrix{non_zero(floor(length(non_zero)/2))};
     metaboliteNames = temp.Model{end}.CRLB.Properties.VariableNames;
 
     % Initialize empty matrices
@@ -36,10 +36,39 @@ function MRSI_model = get_MRSI_amplitudes(FitMatrix)
     MRSI_model.relCRLBs = zeros(size(temp.Model{end}.CRLB,2),size(FitMatrix,1),size(FitMatrix,2),size(FitMatrix,3));
 
     % Typical metabolite names for combination calcualtions
-typicalMetaboliteCombinations = {'NAA','NAAG';'GPC','PCh';'Cr','PCr';'Glu','Gln';'EA','PE';'GABA','MM3co'; 'GABA', 'MM3to2';...
-                                 'NAA_Acetyl_only','NAAG_Acetyl_only';'Cr_methyl_only','PCr_ch3_only';'Cr_methylene_only','PCr_ch2nhnh_only';...
-                                 'GPC_pCh2_only','PCh_trimethyl_only'; 'Lac', 'MM14'}; 
-MetaboliteCombinationNames = {'tNAA','tCho','tCr','Glx','tEA','GABA+','GABA+','tNAA_Acetyl','tCr_methyl','tCr_methylene','tCho_methyl','Lac+'};
+    typicalMetaboliteCombinations = {'NAA','NAAG';'GPC','PCh';'Cr','PCr';'Glu','Gln';'EA','PE';'GABA','MM3co'; 'GABA', 'MM3to2';...
+                                     'NAAAce','NAAGAc';'CrCH3','PCrCH3';'CrCH2p','PCrCH2';...
+                                     'GPCCH3','PChCH3'; 'Lac', 'MM14'}; 
+    MetaboliteCombinationNames = {'tNAA','tCho','tCr','Glx','tEA','GABA+','GABA+','tNAAAce','tCrCH3','tCrCH2','tChoCH3','Lac+'};
+    
+    requireBothConstituents = false;
+    nComb    = numel(MetaboliteCombinationNames);
+    sortKey  = inf(1, nComb); 
+    
+    for ii = 1:nComb
+        pair = typicalMetaboliteCombinations(ii, :);
+    
+   
+        loc   = cell(1, 2);
+        for jj = 1:2
+            pos = find(strcmp(metaboliteNames, pair{jj}), 1);
+            if ~isempty(pos)
+                loc{jj} = pos;
+            end
+        end
+        found = ~cellfun(@isempty, loc);
+    
+        if (requireBothConstituents && all(found)) || (~requireBothConstituents && any(found))
+            sortKey(ii) = min([loc{found}]);
+        end
+    end
+    
+    keep = find(isfinite(sortKey));
+    [~, order] = sort(sortKey(keep));
+    keep = keep(order);
+    
+    typicalMetaboliteCombinations = typicalMetaboliteCombinations(keep, :);
+    MetaboliteCombinationNames    = MetaboliteCombinationNames(keep);
 
     % Loop over names to find combined metabolite names
     AddedMetaboliteIndex =[];

@@ -36,7 +36,7 @@ function [info ] = mrs_readLcmodelPRINT( fileName )
     
 	no_lines=size(f{1});
     info=[];
-    for i=1:no_lines
+    for i=1:no_lines(1)
         line=f{1}{i};   
         inital_ind = strfind(line, 'Starting values for final analysis');       
         if ~isempty(inital_ind)
@@ -51,6 +51,16 @@ function [info ] = mrs_readLcmodelPRINT( fileName )
                 info.iniFWHM= str2double(str_temp{1}{3});
         end        
     end
+    
+    for i=1:no_lines(1)
+        line=f{1}{i};
+        inital_ind = strfind(line, 'Area of unsuppressed water peak');
+        if ~isempty(inital_ind)
+            str_temp = textscan(line, '%s', 'delimiter', '=');
+            info.h2oarea = str2double(str_temp{1}{2});  
+        end
+    end
+    
 
 end
 

@@ -33,11 +33,11 @@ function MRSI_model = get_MRSI_results(FitMatrix)
     
     if size(tempModel.Data.fids,2) == 1
         % Initialize empty matrices
-        MRSI_model.data = zeros(size(tempModel.Data.fids,1),size(FitMatrix,1),size(FitMatrix,2),size(FitMatrix,3));
+        MRSI_model.data = complex(zeros(size(tempModel.Data.fids,1),size(FitMatrix,1),size(FitMatrix,2),size(FitMatrix,3)));
         MRSI_model.fit = MRSI_model.data;
         MRSI_model.baseline = MRSI_model.data;
         MRSI_model.residual = MRSI_model.data;
-        MRSI_model.metabs = zeros(size(tempModel.Data.fids,1),size(tempModel.Model{tempModel.step}.fit.metabs,2),size(FitMatrix,1),size(FitMatrix,2),size(FitMatrix,3));
+        MRSI_model.metabs = complex(zeros(size(tempModel.Data.fids,1),size(tempModel.Model{tempModel.step}.fit.metabs,2),size(FitMatrix,1),size(FitMatrix,2),size(FitMatrix,3)));
         
         % Loop over results to fill the struct
         for z = 1: dims(3)
@@ -45,11 +45,19 @@ function MRSI_model = get_MRSI_results(FitMatrix)
                 for y = 1: dims(2)
                     if ~isempty(FitMatrix{x,y,z})
                         temp = FitMatrix{x,y,z}.returnModel(tempModel.step);
-                        MRSI_model.data(:,x,y,z) = temp.data;
-                        MRSI_model.fit(:,x,y,z) = temp.fit;
-                        MRSI_model.baseline(:,x,y,z) = temp.baseline;
-                        MRSI_model.residual(:,x,y,z) = temp.residual;
-                        MRSI_model.metabs(:,:,x,y,z) = temp.metabs;
+                        if size(temp.data,1)~=1 
+                            MRSI_model.data(:,x,y,z) = temp.data;
+                            MRSI_model.fit(:,x,y,z) = temp.fit;
+                            MRSI_model.baseline(:,x,y,z) = temp.baseline;
+                            MRSI_model.residual(:,x,y,z) = temp.residual;
+                            MRSI_model.metabs(:,:,x,y,z) = temp.metabs;
+                        else
+                            MRSI_model.data(:,x,y,z) = zeros(size(MRSI_model.data,1),1);
+                            MRSI_model.fit(:,x,y,z) = zeros(size(MRSI_model.fit,1),1);
+                            MRSI_model.baseline(:,x,y,z) = zeros(size(MRSI_model.baseline,1),1);
+                            MRSI_model.residual(:,x,y,z) = zeros(size(MRSI_model.residual,1),1);
+                            MRSI_model.metabs(:,:,x,y,z) =  zeros(size(MRSI_model.metabs,1),size(MRSI_model.metabs,2));
+                        end
                     end
                 end
             end

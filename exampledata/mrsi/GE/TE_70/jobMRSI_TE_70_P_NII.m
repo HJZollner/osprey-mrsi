@@ -302,13 +302,13 @@ opts.MRSI.WaterVisibility = 0.65; % Assuming pure white matter
 opts.MRSI.RepSpectra.SliceIndices = [1];
 opts.MRSI.RepSpectra.fGMpfWM = 0.8;
 
-% Options for the global concentrations are the slice to
-% include and the masking parameter of fGM + fWM per voxel. Only MRSI
-% voxels greater then the threshold will be included. Which quantification
+% Options for the global concentrations are the slice to include (set to empty
+% to skip this step) and the masking parameter of fGM + fWM per voxel. 
+% Only MRSI voxels greater then the threshold will be included. Which quantification
 % to use and which metabolites to include.
 opts.MRSI.GlobalConc.SliceIndices = [1];
 opts.MRSI.GlobalConc.fGMpfWM = 0.8;
-opts.MRSI.GlobalConc.metabolites = {'tNAA_Acetyl','tCho_methyl'};
+opts.MRSI.GlobalConc.metabolites = {'tNAAAce','tChoCH3'};
 opts.MRSI.GlobalConc.quantities = {'tCr'};
 
 % You can also visualize the atlas analysis in an interactive plot by
@@ -320,10 +320,10 @@ opts.MRSI.GlobalConc.quantities = {'tCr'};
 % statistics, the fractional threshold for a atlas, e.g., only MRSI voxels
 % with that reach this threshold will be counted towards a specific label
 % in the atlas. Further, 4 thresholds are applied for automated quality
-% control in the order SNR, FWHM, CRLB, and SD. First all voxels in the
+% control in the order SNR, FWHM, absolute CRLB, and SD. First all voxels in the
 % region are discarded if the have a lower SNR. Second, voxels larger then the
 % FWHM threshold (Hz) are discarded. Third, voxels that do not meet the
-% CRLB threshold are discarded. You can define one CRLB per metabolite of
+% absolute CRLB threshold are discarded. You can define one absolute CRLB per metabolite of
 % interest. Lastly, mean and standard deviation of each region and
 % metabolite are calculated and voxels that do not meet the SD threshold
 % are discarded prior to the final statistical analysis. You can also
@@ -331,6 +331,7 @@ opts.MRSI.GlobalConc.quantities = {'tCr'};
 % inlcuding CRLBs as an option. The final statistics are stored as tsv
 % files in the derivatives folder including per label statisistics as well
 % as a summary of all MRSI voxels per label for further use.
+
 
 % You can also visualize the atlas analysis in an interactive plot by
 % calling osp_plotInteractiveAtlasAnalysis.
@@ -342,7 +343,7 @@ opts.MRSI.atlas.SNRThreshold = 3;
 opts.MRSI.atlas.FWHMThreshold = 14;
 opts.MRSI.atlas.CRLBThreshold = [20,20,20,20,20];
 opts.MRSI.atlas.SDThreshold = 3;
-opts.MRSI.atlas.metabolites = {'tNAA_Acetyl','tCho_methyl'};
+opts.MRSI.atlas.metabolites = {'tNAAAce','tChoCH3'};
 opts.MRSI.atlas.quantities = {'tCr','CRLBs'};
 
 % Options for the semi-interactive HTML report. There are a few
@@ -360,7 +361,7 @@ opts.MRSI.report.VoxelIndices = [10,7,1;
 opts.MRSI.report.quantifications = {'tCr'};
 
 %Pick the metabolite names to be reported
-opts.MRSI.report.metabolites = {'tNAA_Acetyl','tCho_methyl'}; % 'tNAA','tCr', 'tCho', 'Glx','mI'
+opts.MRSI.report.metabolites = {'tNAAAce','tChoCH3'}; % 'tNAA','tCr', 'tCho', 'Glx','mI'
 opts.MRSI.report.atlasregion = {'Thal_L'};
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

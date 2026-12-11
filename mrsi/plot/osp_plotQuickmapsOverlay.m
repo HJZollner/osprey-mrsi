@@ -1,10 +1,10 @@
-function out = osp_plotQuickmapsOverlay(MRSCont, spec, target, idx_start, idx_end, viridis_map, percentile_clean, target_image, alpha, brainMask, cbar, convention)
-%% out = osp_plotQuickmapsOverlay(MRSCont, spec, target, idx_start, idx_end, viridis_map, percentile_clean, target_image, alpha, brainMask, cbar, convention)
+function out = osp_plotQuickmapsOverlay(MRSCont, spec, target, idx_start, idx_end, viridis_map, percentile_clean, target_image, alpha, brainMask, cbar, convention, minClip)
+%% out = osp_plotQuickmapsOverlay(MRSCont, spec, target, idx_start, idx_end, viridis_map, percentile_clean, target_image, alpha, brainMask, cbar, convention, minClip)
 %   Creates a figure showing metabolite quickmaps overlaid on MRI images.
 %   Handles axial, sagittal, coronal, and oblique acquisitions.
 %
 %   USAGE:
-%       out = osp_plotQuickmapsOverlay(MRSCont, spec, target, idx_start, idx_end, viridis_map, percentile_clean, target_image, alpha, brainMask, cbar, convention)
+%       out = osp_plotQuickmapsOverlay(MRSCont, spec, target, idx_start, idx_end, viridis_map, percentile_clean, target_image, alpha, brainMask, cbar, convention,minClip)
 %
 %   OUTPUTS:
 %       out     = MATLAB figure handle
@@ -23,6 +23,7 @@ function out = osp_plotQuickmapsOverlay(MRSCont, spec, target, idx_start, idx_en
 %       brainMask       = apply brain mask (0 = off, 1 = apply mask, 2 = show mask only)
 %       cbar            = add color bar (0 or 1)
 %       convention      = 'radiological' (L on right) or 'neurological' (L on left)
+%       minClip         = value for cliping at minimum
 %
 %
 %   AUTHOR:
@@ -33,34 +34,37 @@ function out = osp_plotQuickmapsOverlay(MRSCont, spec, target, idx_start, idx_en
 %       2026-01-21: First version of the code.
 
 %% Parse inputs and set defaults
-if nargin < 12
-    convention = 'neurological';
-    if nargin < 11
-        cbar = 1;
-        if nargin < 10
-            brainMask = 0;
-            if nargin < 9
-                alpha = 0.66;
-                if nargin < 8
-                    if isfield(MRSCont, 'files_nii_MRSIloc') && ~isempty(MRSCont.files_nii_MRSIloc{1})
-                        target_image = 'T1w_rMRSIloc';
-                    else
-                        target_image = 'T1w_rMRSI';
-                    end
-                    if nargin < 7
-                        percentile_clean = 0;
-                        if nargin < 6
-                            viridis_map = 1;
-                            if nargin < 5
-                                idx_end = MRSCont.raw{1, 1}.nZvoxels;
-                                if nargin < 4
-                                    idx_start = 1;
-                                    if nargin < 3
-                                        target = 'tNAA';
-                                        if nargin < 2
-                                            spec = 'raw';
-                                            if nargin < 1
-                                                error('ERROR: no input Osprey container specified. Aborting!!');
+if nargin < 13
+    minClip = 0;
+    if nargin < 12
+        convention = 'neurological';
+        if nargin < 11
+            cbar = 1;
+            if nargin < 10
+                brainMask = 0;
+                if nargin < 9
+                    alpha = 0.66;
+                    if nargin < 8
+                        if isfield(MRSCont, 'files_nii_MRSIloc') && ~isempty(MRSCont.files_nii_MRSIloc{1})
+                            target_image = 'T1w_rMRSIloc';
+                        else
+                            target_image = 'T1w_rMRSI';
+                        end
+                        if nargin < 7
+                            percentile_clean = 0;
+                            if nargin < 6
+                                viridis_map = 1;
+                                if nargin < 5
+                                    idx_end = MRSCont.raw{1, 1}.nZvoxels;
+                                    if nargin < 4
+                                        idx_start = 1;
+                                        if nargin < 3
+                                            target = 'tNAA';
+                                            if nargin < 2
+                                                spec = 'raw';
+                                                if nargin < 1
+                                                    error('ERROR: no input Osprey container specified. Aborting!!');
+                                                end
                                             end
                                         end
                                     end
@@ -73,7 +77,6 @@ if nargin < 12
         end
     end
 end
-
 %% Validate convention input
 if ~ismember(lower(convention), {'radiological', 'neurological'})
     warning('Invalid convention "%s". Using "radiological" as default.', convention);
@@ -241,15 +244,15 @@ hold on;
 
 osp_plot_quickmap_overlay(quickmap, voxel_mask, vertices_display, ...
     MRSCont.raw{1}.nXvoxels, idx_start, idx_end, slices_per_row, ...
-    tile_width, tile_height, custom_cmap, cmap_sz, alpha, orientation_info, display_info);
+    tile_width, tile_height, custom_cmap, cmap_sz, alpha, orientation_info, display_info,0,minClip);
 
 %% Setup colormap and colorbar
 colormap(custom_cmap);
 
 if exist('clim') % after R2022a
-    clim([0 max_val_cmap]);
+    clim([minClip max_val_cmap]);
 else
-    caxis([0 max_val_cmap])
+    caxis([minClip max_val_cmap])
 end
 
 

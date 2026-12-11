@@ -72,39 +72,40 @@ classdef FitObject < handle & matlab.mixin.Copyable
                 obj.Data.ppm    = calculatePPMAxis(nptsData, data.spectralwidth(1), data.txfrq(1), data.nucleus);   % Create frequency axis in ppm
             
                 %%% BASIS SET %%%
-                basis.nucleus = data.nucleus;                               % Assume that the basis set nucleus matches the data nucleus                             
-                basis.txfrq  = basis.Bo * lookUpGyromagRatioForNucleus(basis.nucleus) * 1e6;  % Calculate the receiver frequency
-
-                % Check that basis set and data have the same resolution
-                if abs(basis.dwelltime - obj.Data.DwellTime) > eps
-                    warning('Dwell time does not agree between basis set (%5.2e) and data (%5.2e).', ...
-                            obj.Data.DwellTime, basis.dwelltime);
-                    fprintf('Resampling the basis set for you. \n');
-                    basis = fit_resampleBasis(data, basis);                 % Resample basis set
-                else if round(basis.spectralwidth) ~= round(obj.Data.SpectralWidth)
-                    warning('Spectral width does not agree between basis set (%5.2e) and data (%5.2e).', ...
-                            obj.Data.DwellTime, basis.spectralwidth);
-                    fprintf('Resampling the basis set for you. \n');
-                    basis = fit_resampleBasis(data, basis);                 % Resample basis set
-                    else if round(basis.n) ~= round(data.sz(1))
-                            warning('Number of points does not agree between basis set (%5.2e) and data (%5.2e).', ...
-                                    data.sz(1), basis.n);
-                            fprintf('Resampling the basis set for you. \n');
-                            basis = fit_resampleBasis(data, basis);                 % Resample basis set
-                            else if round(basis.centerFreq) ~= round(data.centerFreq(1))
-                                    warning('Center frequency does not agree between basis set (%5.2e) and data (%5.2e).', ...
-                                            data.centerFreq(1), basis.centerFreq);
-                                    fprintf('Resampling the basis set for you. \n');
-                                    basis = fit_resampleBasis(data, basis);                 % Resample basis set
+                if ~isempty(basis)
+                    basis.nucleus = data.nucleus;                               % Assume that the basis set nucleus matches the data nucleus                             
+                    basis.txfrq  = basis.Bo * lookUpGyromagRatioForNucleus(basis.nucleus) * 1e6;  % Calculate the receiver frequency
+    
+                    % Check that basis set and data have the same resolution
+                    if abs(basis.dwelltime - obj.Data.DwellTime) > eps
+                        warning('Dwell time does not agree between basis set (%5.2e) and data (%5.2e).', ...
+                                obj.Data.DwellTime, basis.dwelltime);
+                        fprintf('Resampling the basis set for you. \n');
+                        basis = fit_resampleBasis(data, basis);                 % Resample basis set
+                    else if round(basis.spectralwidth) ~= round(obj.Data.SpectralWidth)
+                        warning('Spectral width does not agree between basis set (%5.2e) and data (%5.2e).', ...
+                                obj.Data.DwellTime, basis.spectralwidth);
+                        fprintf('Resampling the basis set for you. \n');
+                        basis = fit_resampleBasis(data, basis);                 % Resample basis set
+                        else if round(basis.n) ~= round(data.sz(1))
+                                warning('Number of points does not agree between basis set (%5.2e) and data (%5.2e).', ...
+                                        data.sz(1), basis.n);
+                                fprintf('Resampling the basis set for you. \n');
+                                basis = fit_resampleBasis(data, basis);                 % Resample basis set
+                                else if round(basis.centerFreq) ~= round(data.centerFreq(1))
+                                        warning('Center frequency does not agree between basis set (%5.2e) and data (%5.2e).', ...
+                                                data.centerFreq(1), basis.centerFreq);
+                                        fprintf('Resampling the basis set for you. \n');
+                                        basis = fit_resampleBasis(data, basis);                 % Resample basis set
+                                end
                             end
                         end
                     end
-                end
-                
-                obj.BasisSets.fids  = basis.fids;                           % Set time domain basis functions
-                obj.BasisSets.names = basis.name;                           % Set basis function names
-                obj.BasisSets.includeInFit = ones(size(basis.name));        % Set index vector of basis functions to be included
-                            
+                    
+                    obj.BasisSets.fids  = basis.fids;                           % Set time domain basis functions
+                    obj.BasisSets.names = basis.name;                           % Set basis function names
+                    obj.BasisSets.includeInFit = ones(size(basis.name));        % Set index vector of basis functions to be included
+                end             
                 
                 %%% OPTIONS %%%
                 % Initialize an empty container

@@ -189,7 +189,7 @@ FWHMThreshText = uicontrol(  'Style', 'Text', ...
               'Position', [out.InnerPosition(3)*2/5+300, out.InnerPosition(4)*0.03, 150, 30]);
 
 CRLBThreshText = uicontrol(  'Style', 'Text', ...
-              'String', 'CRLB < x %', ...
+              'String', 'abs. CRLB < x', ...
               'ForegroundColor',[11/255 71/255 111/255],...
               'BackgroundColor',[1 1 1],...
               'HorizontalAlignment','left',...
@@ -356,7 +356,7 @@ for mets = 1 : length(metabolites)
         case {'amplitudes','water'}
             xlabel('raw amplitudes')
         case {'CRLBs'}
-            xlabel('relative CRLB (%)')
+            xlabel('absolute CRLB')
         case {'rawWaterScaled','CSFWaterScaled','TissCorrWaterScaled'}
             xlabel([quantification ' concentration (i.u.)'])
     end
@@ -457,7 +457,9 @@ function updatePlot(source, ~,out,FracThresh,SNRThresh,FWHMThresh,CRLBThresh,SDT
     % For CRLBs we need it per metabolite
     for m = 1 : length(metabolites)
         tempAtlasMask = AtlasMask;
-        tempAtlasMask(MRSCont.quantify.CRLBs.(metabolites{m}) > CRLBThreshold(m)) = 0;
+        if ~strcmp(quantification,'CRLBs')
+            tempAtlasMask(MRSCont.quantify.CRLBs.(metabolites{m}) .* MRSCont.quantify.(quantification).(metabolites{m}) /100 > CRLBThreshold(m)) = 0;
+        end
         AtlasMaskMetabs{m} = tempAtlasMask;
     end
 

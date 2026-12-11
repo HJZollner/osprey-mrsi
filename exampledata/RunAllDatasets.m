@@ -51,7 +51,6 @@ MRSCont = OspreyMRSI(which(fullfile('exampledata','mrsi','GE','TE_30','jobMRSI_T
 MRSCont = OspreyMRSI(which(fullfile('exampledata','mrsi','GE','TE_70','jobMRSI_TE_70_P_NII.m')),'11');
 MRSCont = OspreyMRSI(which(fullfile('exampledata','mrsi','Siemens','TE_35','jobMRSI_TE_35_RDA_NII.m')),'11');
 MRSCont = OspreyMRSI(which(fullfile('exampledata','mrsi','Siemens','TE_280','jobMRSI_TE_280_RDA_NII.m')),'11');
-
-
+MRSCont = OspreyMRSI(which(fullfile('exampledata','mrsi','Philips','TE_70','jobMRSI_TE_70_SPARSDAT_LCModel.m')),'11');
 
 

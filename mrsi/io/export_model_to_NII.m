@@ -1,4 +1,4 @@
-function export_model_to_NII(MRSCont,data,ModelMatrix,outputFolder)
+function export_model_to_NII(MRSCont,data,ModelMatrix,outputFolder,isLCModel)
  %%  export_model_to_NII(MRSCont,data,ModelMatrix,WaterModelMatrix,outputFolder, ModelMatrix2)
 %   This functions writes spectra from the Osprey 3.0.0 model to
 %   NIfTI MRS files. 
@@ -22,7 +22,9 @@ function export_model_to_NII(MRSCont,data,ModelMatrix,outputFolder)
 %   HISTORY:
 %       2025-08-04: First version of the code.   
 %%
-    
+    if nargin < 5
+        isLCModel = 0;
+    end
     % Get metabolite names from fit
     non_zero = find(~cellfun('isempty', ModelMatrix));
     temp = ModelMatrix{non_zero(1)};
@@ -49,6 +51,14 @@ function export_model_to_NII(MRSCont,data,ModelMatrix,outputFolder)
                 % MinResidual = permute(repmat(MinResidual,[1 1 size(MRSI_model.data,1)]),[3 1 2]);
                 % 
                 ToExport = data;
+                if isLCModel
+                    ToExport.ppm = temp.Data.ppm;
+                    dppm=abs(temp.Data.ppm(2)-temp.Data.ppm(1));
+                    ppmrange=abs((ToExport.ppm(end)-ToExport.ppm(1)))+dppm;
+                    ToExport.spectralwidth=ppmrange*ToExport.Bo*42.577;
+                    ToExport.dwelltime=1/ToExport.spectralwidth;
+                    ToExport.t=[0:ToExport.dwelltime:(size(MRSI_model.data,1)-1)*ToExport.dwelltime];
+                end
                 ToExport.fids = ifft(ifftshift(squeeze(MRSI_model.data(:,:,:,ll)),1), [], 1);
                 ToExport.specs = squeeze(MRSI_model.data(:,:,:,ll));
                 ToExport.nZvoxels = 1;
@@ -99,6 +109,14 @@ function export_model_to_NII(MRSCont,data,ModelMatrix,outputFolder)
                 MinResidual = permute(repmat(MinResidual,[1 1 1 1 size(MRSI_model.data,1)]),[5 1 2 3 4]);
 
                 ToExport = data;
+                if isLCModel
+                    ToExport.ppm = temp.Data.ppm;
+                    dppm=abs(temp.Data.ppm(2)-temp.Data.ppm(1));
+                    ppmrange=abs((ToExport.ppm(end)-ToExport.ppm(1)))+dppm;
+                    ToExport.spectralwidth=ppmrange*ToExport.Bo*42.577;
+                    ToExport.dwelltime=1/ToExport.spectralwidth;
+                    ToExport.t=[0:ToExport.dwelltime:(size(MRSI_model.data,1)-1)*ToExport.dwelltime];
+                end
                 ToExport.fids = ifft(ifftshift(squeeze(MRSI_model.data(:,:,:,:,:)),1), [], 1);
                 ToExport.specs = squeeze(MRSI_model.data(:,:,:,:,:));
                 ToExport.sz = size(ToExport.fids);
@@ -131,9 +149,20 @@ function export_model_to_NII(MRSCont,data,ModelMatrix,outputFolder)
                 MaxData = permute(repmat(MaxData,[1 1 1 size(MRSI_model.data,1)]),[4 1 2 3]);
                 MinResidual = permute(repmat(MinResidual,[1 1 1 size(MRSI_model.data,1)]),[4 1 2 3]);
                 ToExport = data;
-                ToExport.fids = ifft(ifftshift(squeeze(MRSI_model.data(:,:,:,:,:)),1), [], 1);
+                
+                if isLCModel
+                    ToExport.ppm = temp.Data.ppm;
+                    dppm=abs(temp.Data.ppm(2)-temp.Data.ppm(1));
+                    ppmrange=abs((ToExport.ppm(end)-ToExport.ppm(1)))+dppm;
+                    ToExport.spectralwidth=ppmrange*ToExport.Bo*42.577;
+                    ToExport.dwelltime=1/ToExport.spectralwidth;
+                    ToExport.t=[0:ToExport.dwelltime:(size(MRSI_model.data,1)-1)*ToExport.dwelltime];
+                end
+                ToExport.fids = ifft(ifftshift(squeeze(MRSI_model.data(:,:,:,:,:)),1), [], 1);               
                 ToExport.specs = squeeze(MRSI_model.data(:,:,:,:,:));
                 ToExport.sz = size(ToExport.fids);
+                ToExport.nii_mrs.hdr.dim(2) = ToExport.sz(1);
+                ToExport.nii_mrs.hdr.pixdim(5) = ToExport.dwelltime;
     
     
                 mkdir(fullfile(outputFolder,'fit'))
@@ -143,11 +172,11 @@ function export_model_to_NII(MRSCont,data,ModelMatrix,outputFolder)
                 ToExport.specs = squeeze(MRSI_model.fit(:,:,:,:,:));
                 nii = io_writeniimrs(ToExport, fullfile(outputFolder,'fit','fit.nii.gz'));
     
-                ToExport.fids = ifft(ifftshift(squeeze(MRSI_model.baseline(:,:,:,:,:)),1), [], 1);
+                ToExport.fids = ifft(ifftshift(squeeze(MRSI_model.baseline(:,:,:,:,:)),1), [], 1);          
                 ToExport.specs = squeeze(MRSI_model.baseline(:,:,:,:,:));
                 nii = io_writeniimrs(ToExport, fullfile(outputFolder,'fit','baseline.nii.gz'));
     
-                ToExport.fids = ifft(ifftshift(squeeze(MRSI_model.residual(:,:,:,:,:))+(2*MaxData+abs(MinResidual)),1), [], 1);
+                ToExport.fids = ifft(ifftshift(squeeze(MRSI_model.residual(:,:,:,:,:))+(2*MaxData+abs(MinResidual)),1), [], 1);                
                 ToExport.specs = squeeze(MRSI_model.residual(:,:,:,:,:))+2*MaxData+abs(MinResidual);
                 nii = io_writeniimrs(ToExport, fullfile(outputFolder,'fit','residual.nii.gz'));
     
@@ -163,6 +192,14 @@ function export_model_to_NII(MRSCont,data,ModelMatrix,outputFolder)
                 MaxData = permute(repmat(MaxData,[1 1 size(MRSI_model.data,1)]),[3 1 2]);
                 MinResidual = permute(repmat(MinResidual,[1 1 size(MRSI_model.data,1)]),[3 1 2]);
                 ToExport = data;
+                if isLCModel
+                    ToExport.ppm = temp.Data.ppm;
+                    dppm=abs(temp.Data.ppm(2)-temp.Data.ppm(1));
+                    ppmrange=abs((ToExport.ppm(end)-ToExport.ppm(1)))+dppm;
+                    ToExport.spectralwidth=ppmrange*ToExport.Bo*42.577;
+                    ToExport.dwelltime=1/ToExport.spectralwidth;
+                    ToExport.t=[0:ToExport.dwelltime:(size(MRSI_model.data,1)-1)*ToExport.dwelltime];
+                end
                 ToExport.fids = ifft(ifftshift(squeeze(MRSI_model.data(:,:,:,:,:)),1), [], 1);
                 ToExport.specs = squeeze(MRSI_model.data(:,:,:,:,:));
                 ToExport.sz = size(ToExport.fids);

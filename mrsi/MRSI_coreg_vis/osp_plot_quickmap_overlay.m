@@ -1,4 +1,4 @@
-function osp_plot_quickmap_overlay(quickmap, voxel_mask, vertices_display, nXvoxels, idx_start, idx_end, slices_per_row, tile_width, tile_height, custom_cmap, cmap_sz, alpha, orientation_info, display_info, isQC)
+function osp_plot_quickmap_overlay(quickmap, voxel_mask, vertices_display, nXvoxels, idx_start, idx_end, slices_per_row, tile_width, tile_height, custom_cmap, cmap_sz, alpha, orientation_info, display_info, isQC, Range, clip)
 %% osp_plot_quickmap_overlay
 %   Plots metabolite quickmap or metabolite map overlay on montage.
 %
@@ -8,7 +8,7 @@ function osp_plot_quickmap_overlay(quickmap, voxel_mask, vertices_display, nXvox
 %   USAGE:
 %       osp_plot_quickmap_overlay(quickmap, voxel_mask, vertices_display, nXvoxels, ...
 %           idx_start, idx_end, slices_per_row, tile_width, tile_height, ...
-%           custom_cmap, cmap_sz, alpha, orientation_info, display_info, isQC)
+%           custom_cmap, cmap_sz, alpha, orientation_info, display_info, isQC, minClip)
 %
 %   ARGUMENTS:
 %       quickmap        = 3D metabolite map data [nX, nY, nZ]
@@ -26,6 +26,8 @@ function osp_plot_quickmap_overlay(quickmap, voxel_mask, vertices_display, nXvox
 %       orientation_info = Orientation information structure
 %       display_info    = Display transformation information structure
 %       isQC            = Flag for QC plots (0 = continuous, 1 = discrete/categorical)
+%       Range           = values for cmap at minimum/maximum [min max]
+%       clip            = clip map to range
 %
 %   AUTHOR:
 %       Helge Zöllner (Johns Hopkins University, 2025-08-04)
@@ -37,7 +39,12 @@ function osp_plot_quickmap_overlay(quickmap, voxel_mask, vertices_display, nXvox
 if nargin < 15
     isQC = 0;
 end
-
+if nargin < 16
+    Range = [0 Inf];
+end
+if nargin < 17
+    clip = 0;
+end
 %% Transpose quickmap and voxel_mask to match vertex ordering
 % Data is stored as [nX, nY, nZ] but vertex indexing assumes [nY, nX, nZ]
 quickmap_t = permute(quickmap, [2, 1, 3]);
@@ -102,12 +109,12 @@ for vox = 1:length(xIdx)
     else
         % Continuous mode: scale value to colormap
         % Skip if value is NaN, zero, or negative
-        if isnan(map_val) || map_val <= 0
+        if isnan(map_val) 
             continue;
         end
         % Convert to colormap index
-        map_ind = round(map_val / cmap_sz) + 1;
-        map_ind = max(1, min(num_colors-1, map_ind));
+        map_ind = round((map_val - Range(1)) / (Range(2) - Range(1)) * (num_colors - 1)) + 1;
+        map_ind = max(1, min(num_colors, map_ind));
     end
     
     % Calculate vertex index (0-indexed coordinates)
@@ -121,40 +128,80 @@ for vox = 1:length(xIdx)
     montage_x_offset = montage_col * tile_width;
     montage_y_offset = montage_row * tile_height;
     
-    % Get voxel vertices (first 4 define the face)
-    if vertex_idx >= 0 && vertex_idx + 4 <= size(vertices_display, 1)
-        verts = vertices_display((1:4) + vertex_idx, :);
-        
-        % Consistent mapping: dim1 = Y (rows), dim2 = X (cols)
-        plot_x = verts(:, 2) + montage_x_offset;
-        plot_y = verts(:, 1) + montage_y_offset;
-        
-        % Create triangulation and plot
-        try
-            tri = delaunay(double(plot_x), double(plot_y));
-            if isSingleSlice
-                trisurf(tri, ...
-                    plot_x, ...
-                    plot_y, ...
-                    zeros(4, 1), ...
-                    'LineWidth', 1, ...
-                    'FaceColor', custom_cmap(map_ind, :), ...
-                    'EdgeColor', 'none', ...
-                    'FaceAlpha', alpha);
-            else
-                trisurf(tri, ...
-                    plot_x, ...
-                    plot_y, ...
-                    verts(:, 3), ...
-                    'LineWidth', 1, ...
-                    'FaceColor', custom_cmap(map_ind, :), ...
-                    'EdgeColor', 'none', ...
-                    'FaceAlpha', alpha);
+    if clip
+        if (map_val > Range(1) && map_val < Range(2))
+            % Get voxel vertices (first 4 define the face)
+            if vertex_idx >= 0 && vertex_idx + 4 <= size(vertices_display, 1)
+                verts = vertices_display((1:4) + vertex_idx, :);
+                
+                % Consistent mapping: dim1 = Y (rows), dim2 = X (cols)
+                plot_x = verts(:, 2) + montage_x_offset;
+                plot_y = verts(:, 1) + montage_y_offset;
+                
+                % Create triangulation and plot
+                try
+                    tri = delaunay(double(plot_x), double(plot_y));
+                    if isSingleSlice
+                        trisurf(tri, ...
+                            plot_x, ...
+                            plot_y, ...
+                            zeros(4, 1), ...
+                            'LineWidth', 1, ...
+                            'FaceColor', custom_cmap(map_ind, :), ...
+                            'EdgeColor', 'none', ...
+                            'FaceAlpha', alpha);
+                    else
+                        trisurf(tri, ...
+                            plot_x, ...
+                            plot_y, ...
+                            verts(:, 3), ...
+                            'LineWidth', 1, ...
+                            'FaceColor', custom_cmap(map_ind, :), ...
+                            'EdgeColor', 'none', ...
+                            'FaceAlpha', alpha);
+                    end
+                catch
+                    % Skip voxels that fail triangulation (e.g., degenerate geometry)
+                    continue;
+                end
             end
-        catch
-            % Skip voxels that fail triangulation (e.g., degenerate geometry)
-            continue;
         end
+    else
+        % Get voxel vertices (first 4 define the face)
+            if vertex_idx >= 0 && vertex_idx + 4 <= size(vertices_display, 1)
+                verts = vertices_display((1:4) + vertex_idx, :);
+                
+                % Consistent mapping: dim1 = Y (rows), dim2 = X (cols)
+                plot_x = verts(:, 2) + montage_x_offset;
+                plot_y = verts(:, 1) + montage_y_offset;
+                
+                % Create triangulation and plot
+                try
+                    tri = delaunay(double(plot_x), double(plot_y));
+                    if isSingleSlice
+                        trisurf(tri, ...
+                            plot_x, ...
+                            plot_y, ...
+                            zeros(4, 1), ...
+                            'LineWidth', 1, ...
+                            'FaceColor', custom_cmap(map_ind, :), ...
+                            'EdgeColor', 'none', ...
+                            'FaceAlpha', alpha);
+                    else
+                        trisurf(tri, ...
+                            plot_x, ...
+                            plot_y, ...
+                            verts(:, 3), ...
+                            'LineWidth', 1, ...
+                            'FaceColor', custom_cmap(map_ind, :), ...
+                            'EdgeColor', 'none', ...
+                            'FaceAlpha', alpha);
+                    end
+                catch
+                    % Skip voxels that fail triangulation (e.g., degenerate geometry)
+                    continue;
+                end
+            end
     end
 end
 

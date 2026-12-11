@@ -209,7 +209,9 @@ function [MRSCont] = OspreyMRSIAtlasAnalysis(MRSCont)
                 % For CRLBs we need it per metabolite
                 for mm = 1 : length(metabolites)
                     tempAtlasMask = AtlasMask;
-                    tempAtlasMask(MRSCont.quantify.CRLBs.(metabolites{mm}) > CRLBThreshold(mm)) = 0;
+                    if ~strcmp(quantities{qq},'CRLBs')
+                        tempAtlasMask(MRSCont.quantify.CRLBs.(metabolites{mm}) .* MRSCont.quantify.(quantities{qq}).(metabolites{mm}) / 100 > CRLBThreshold(qq,mm)) = 0;
+                    end
                     AtlasMaskMetabs{mm} = tempAtlasMask;
                 end
 
